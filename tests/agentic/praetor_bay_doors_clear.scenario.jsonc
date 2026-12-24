@@ -1,0 +1,87 @@
+// The AShM-300's rack is the widest the bays hold, 4.65 m of the 5.09. The bay doors have no colliders, so a missile that
+// swept through one would show no damage: the plugin measures the gap instead (src/Praetor/BayDoorGaps.cs). Every missile
+// goes, so the outboard columns beside the doors are among them. A burst sinks its ship, so each has its own.
+{
+  "mission": "praetor_widest_racks.mission.json",
+  "mods": "clean",
+  "plugins": [
+    "../../.cache/blueprinter",
+    "../../.cache/centurion",
+    "../../build/dev"
+  ],
+  "speed": 1,
+  "timeout": 500,
+  "steps": [
+    { "require": { "all": [
+      { "path": "own.type", "eq": "baanish_praetor" }, { "path": "own.alive", "eq": true }, { "path": "own.hp_frac", "eq": 1 }
+    ] }, "label": "Praetor airborne and undamaged" },
+    { "fly": { "mode": "hold", "alt_msl_m": 3000, "hdg_deg": 90, "throttle": 0.65 } },
+    { "act": { "station": 0 } },
+    { "require": { "all": [
+      { "path": "own.station.name", "eq": "AShM-300" }, { "path": "own.station.ammo", "eq": 192 },
+      { "path": "mods.baanish.praetor.bays_open", "eq": 0 }
+    ] }, "within": 15, "label": "four 48-round racks, doors shut" },
+    { "spawn": { "kind": "ship", "type": "Corvette1", "faction": "Boscali", "back_m": -45000, "nearest_sea": true, "air_defence": false, "name": "Ship1" } },
+    { "track": { "unit": "Ship1" } },
+    { "require": { "path": "contacts.Ship1.live", "eq": true }, "within": 10, "label": "a first ship to guide on" },
+    { "act": { "target": "Ship1" } },
+    { "camera": { "mode": "orbit", "target": "own", "distance_m": 60, "hdg_deg": 180, "pitch_deg": -25 } },
+    { "mark": { "label": "release" } },
+    { "act": { "fire": 30 } },
+    { "wait": { "path": "mods.baanish.praetor.bays_open", "gt": 0 }, "timeout": 5, "hold": 2, "label": "bays open" },
+    { "screenshot": { "name": "praetor_widest_drop", "hide_chat": true } },
+    { "wait": { "path": "own.alive", "eq": true }, "hold": 26, "timeout": 35, "label": "missiles leave" },
+    { "spawn": { "kind": "ship", "type": "Corvette1", "faction": "Boscali", "back_m": -45000, "nearest_sea": true, "air_defence": false, "name": "Ship2" } },
+    { "track": { "unit": "Ship2" } },
+    { "require": { "path": "contacts.Ship2.live", "eq": true }, "within": 10, "label": "a fresh ship to guide on" },
+    { "act": { "target": "Ship2" } },
+    { "act": { "fire": 30 } },
+    { "wait": { "path": "own.alive", "eq": true }, "hold": 30, "timeout": 35, "label": "missiles leave" },
+    { "spawn": { "kind": "ship", "type": "Corvette1", "faction": "Boscali", "back_m": -45000, "nearest_sea": true, "air_defence": false, "name": "Ship3" } },
+    { "track": { "unit": "Ship3" } },
+    { "require": { "path": "contacts.Ship3.live", "eq": true }, "within": 10, "label": "a fresh ship to guide on" },
+    { "act": { "target": "Ship3" } },
+    { "act": { "fire": 30 } },
+    { "wait": { "path": "own.alive", "eq": true }, "hold": 30, "timeout": 35, "label": "missiles leave" },
+    { "spawn": { "kind": "ship", "type": "Corvette1", "faction": "Boscali", "back_m": -45000, "nearest_sea": true, "air_defence": false, "name": "Ship4" } },
+    { "track": { "unit": "Ship4" } },
+    { "require": { "path": "contacts.Ship4.live", "eq": true }, "within": 10, "label": "a fresh ship to guide on" },
+    { "act": { "target": "Ship4" } },
+    { "act": { "fire": 30 } },
+    { "wait": { "path": "own.alive", "eq": true }, "hold": 30, "timeout": 35, "label": "missiles leave" },
+    { "spawn": { "kind": "ship", "type": "Corvette1", "faction": "Boscali", "back_m": -45000, "nearest_sea": true, "air_defence": false, "name": "Ship5" } },
+    { "track": { "unit": "Ship5" } },
+    { "require": { "path": "contacts.Ship5.live", "eq": true }, "within": 10, "label": "a fresh ship to guide on" },
+    { "act": { "target": "Ship5" } },
+    { "act": { "fire": 30 } },
+    { "wait": { "path": "own.alive", "eq": true }, "hold": 30, "timeout": 35, "label": "missiles leave" },
+    { "spawn": { "kind": "ship", "type": "Corvette1", "faction": "Boscali", "back_m": -45000, "nearest_sea": true, "air_defence": false, "name": "Ship6" } },
+    { "track": { "unit": "Ship6" } },
+    { "require": { "path": "contacts.Ship6.live", "eq": true }, "within": 10, "label": "a fresh ship to guide on" },
+    { "act": { "target": "Ship6" } },
+    { "act": { "fire": 30 } },
+    { "wait": { "path": "own.alive", "eq": true }, "hold": 30, "timeout": 35, "label": "missiles leave" },
+    { "wait": { "path": "own.stations.0.ammo", "eq": 0 }, "timeout": 40, "label": "every rack empty" },
+    { "wait": { "path": "mods.baanish.praetor.bays_open", "eq": 0 }, "timeout": 30, "label": "doors shut again" },
+    { "record": { "path": "mods.baanish.praetor.store_meshes_measured_by_box" }, "label": "missile meshes measured by their box" },
+    { "record": { "path": "mods.baanish.praetor.bay_1_door_gap_m" }, "label": "bay 1: least gap to a door, m" },
+    { "record": { "path": "mods.baanish.praetor.bay_2_door_gap_m" }, "label": "bay 2: least gap to a door, m" },
+    { "record": { "path": "mods.baanish.praetor.bay_3_door_gap_m" }, "label": "bay 3: least gap to a door, m" },
+    { "record": { "path": "mods.baanish.praetor.bay_4_door_gap_m" }, "label": "bay 4: least gap to a door, m" },
+    { "record": { "path": "mods.baanish.praetor.bay_1_open_door_gap_m" }, "label": "bay 1: least gap to a fully open door, m" },
+    { "record": { "path": "mods.baanish.praetor.bay_2_open_door_gap_m" }, "label": "bay 2: least gap to a fully open door, m" },
+    { "record": { "path": "mods.baanish.praetor.bay_3_open_door_gap_m" }, "label": "bay 3: least gap to a fully open door, m" },
+    { "record": { "path": "mods.baanish.praetor.bay_4_open_door_gap_m" }, "label": "bay 4: least gap to a fully open door, m" },
+    { "check": { "all": [
+      { "path": "mods.baanish.praetor.bay_1_stores_dropped", "eq": 48 }, { "path": "mods.baanish.praetor.bay_2_stores_dropped", "eq": 48 },
+      { "path": "mods.baanish.praetor.bay_3_stores_dropped", "eq": 48 }, { "path": "mods.baanish.praetor.bay_4_stores_dropped", "eq": 48 }
+    ] }, "label": "every missile of every bay was measured" },
+    { "check": { "all": [
+      { "path": "mods.baanish.praetor.bay_1_door_gap_m", "gt": 0 }, { "path": "mods.baanish.praetor.bay_2_door_gap_m", "gt": 0 },
+      { "path": "mods.baanish.praetor.bay_3_door_gap_m", "gt": 0 }, { "path": "mods.baanish.praetor.bay_4_door_gap_m", "gt": 0 }
+    ] }, "label": "no missile touched a door" },
+    { "check": { "all": [
+      { "path": "own.hp_frac", "eq": 1 }, { "not": { "event": "damage", "since": "release" } }
+    ] }, "for": 5, "label": "no self-damage" }
+  ]
+}

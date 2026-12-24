@@ -1,0 +1,49 @@
+// The cockpit's screens boot when the throttle is first moved on the ground. Read the screenshots by eye: the title is
+// SB-150 PRAETOR, the clip draws the six-engine aircraft, and nothing names the Centurion.
+{
+  "mission": "praetor_agrapol_menu.mission.json",
+  "observe": true,
+  "mods": "clean",
+  "plugins": [
+    "../../.cache/blueprinter",
+    "../../.cache/centurion",
+    "../../build/dev"
+  ],
+  "throttle_settings": { "relative": false, "negative": false },
+  "speed": 1,
+  "timeout": 200,
+  "steps": [
+    { "hangar": { "open": "Agrapol Airbase" } },
+    { "wait": { "path": "hangar.open", "eq": true }, "timeout": 20 },
+    { "hangar": { "select": "baanish_praetor" } },
+    { "wait": { "all": [
+      { "path": "hangar.selected", "eq": "baanish_praetor" },
+      { "path": "hangar.preview", "eq": true },
+      { "path": "hangar.livery_loading", "eq": false }
+    ] }, "timeout": 30, "label": "Praetor preview ready" },
+    { "hangar": { "weapon": "baanish_praetor_laser_l", "station": 4 } },
+    { "hangar": { "weapon": "baanish_praetor_laser_r", "station": 5 } },
+    { "hangar": { "buy": true } },
+    { "wait": { "path": "hangar.owned", "eq": true }, "timeout": 10 },
+    { "wait": { "path": "hangar.can_fly", "eq": true }, "timeout": 10 },
+    { "hangar": { "fly": true } },
+    { "require": { "all": [
+      { "path": "own.type", "eq": "baanish_praetor" }, { "path": "own.alive", "eq": true }, { "path": "own.gs_mps", "lt": 0.5 }
+    ] }, "within": 45, "label": "Praetor at rest on its gear" },
+    { "camera": { "mode": "cockpit", "hdg_deg": 0, "pitch_deg": -35 } },
+    { "wait": { "path": "own.alive", "eq": true }, "timeout": 5, "hold": 3, "label": "cockpit view settles" },
+    { "screenshot": { "name": "praetor_boot_0_cold", "hide_chat": true } },
+    { "act": { "hold": "Throttle", "value": 0.2, "seconds": 2 } },
+    { "wait": { "path": "own.alive", "eq": true }, "timeout": 20, "hold": 1 },
+    { "screenshot": { "name": "praetor_boot_1", "hide_chat": true } },
+    { "wait": { "path": "own.alive", "eq": true }, "timeout": 20, "hold": 1 },
+    { "screenshot": { "name": "praetor_boot_2", "hide_chat": true } },
+    { "wait": { "path": "own.alive", "eq": true }, "timeout": 20, "hold": 1 },
+    { "screenshot": { "name": "praetor_boot_3", "hide_chat": true } },
+    { "wait": { "path": "own.alive", "eq": true }, "timeout": 20, "hold": 1 },
+    { "screenshot": { "name": "praetor_boot_4", "hide_chat": true } },
+    { "wait": { "path": "own.alive", "eq": true }, "timeout": 20, "hold": 10 },
+    { "screenshot": { "name": "praetor_boot_5_booted", "hide_chat": true } },
+    { "check": { "not": { "log": "Could not set", "source": "Blueprinter" } }, "label": "every stock asset patched" }
+  ]
+}

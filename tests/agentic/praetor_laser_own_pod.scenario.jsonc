@@ -1,0 +1,42 @@
+// Each beam passes its own pod: with the target dead ahead and level, the pod's nose stands in front of its turret, and both
+// beams still hit. With BeamPassesOwnPod off in src/Praetor/LaserPods.cs, a pod with a collider there stops them instead.
+// The pictures show the right pod and its beam from the wing tip and from ahead and below.
+{
+  "mission": "praetor_airborne.mission.json",
+  "mods": "clean",
+  "plugins": [
+    "../../.cache/blueprinter",
+    "../../.cache/centurion",
+    "../../build/dev"
+  ],
+  "config": { "baanish.centurion": { "Diagnostics": { "Enabled": true } } },
+  "speed": 1,
+  "timeout": 150,
+  "steps": [
+    { "require": { "all": [
+      { "path": "own.type", "eq": "baanish_praetor" }, { "path": "own.alive", "eq": true }, { "path": "own.hp_frac", "eq": 1 }
+    ] }, "label": "Praetor airborne and undamaged" },
+    { "fly": { "mode": "hold", "alt_msl_m": 3000, "hdg_deg": 90, "throttle": 0.65 } },
+    { "act": { "station": 1 } },
+    { "require": { "all": [
+      { "path": "own.station.name", "eq": "Laser Pods" }, { "path": "mods.baanish.praetor.pods_bound", "eq": 2 }
+    ] }, "within": 15, "label": "both lasers selected" },
+    { "spawn": { "kind": "aircraft", "type": "COIN", "faction": "Boscali", "back_m": -10500, "hdg_deg": 90, "speed_mps": 190, "hold_fire": true, "name": "Ahead" } },
+    { "require": { "path": "contacts.Ahead.live", "eq": true }, "within": 10, "label": "the target is tracked" },
+    { "act": { "target": "Ahead" } },
+    { "camera": { "mode": "attached", "target": "own", "distance_m": 52, "hdg_deg": 90, "pitch_deg": 3, "fov_deg": 24 } },
+    { "wait": { "path": "own.alive", "eq": true }, "timeout": 5, "hold": 3, "label": "the camera settles beside the right pod" },
+    { "act": { "fire": 9 } },
+    { "wait": { "path": "own.alive", "eq": true }, "timeout": 3, "hold": 1.5, "label": "the beams are on" },
+    { "screenshot": { "name": "praetor_beam_beside_pod", "hide_chat": true } },
+    { "camera": { "mode": "attached", "target": "own", "distance_m": 52, "hdg_deg": 70, "pitch_deg": 3, "fov_deg": 24 } },
+    { "wait": { "path": "own.alive", "eq": true }, "timeout": 5, "hold": 3, "label": "the camera settles ahead and below" },
+    { "screenshot": { "name": "praetor_beam_from_ahead", "hide_chat": true } },
+    { "record": { "path": "mods.baanish.praetor.pod_l_air_hits" }, "label": "left pod aircraft hits" },
+    { "record": { "path": "mods.baanish.praetor.pod_r_air_hits" }, "label": "right pod aircraft hits" },
+    { "check": { "all": [
+      { "path": "mods.baanish.praetor.pod_l_air_hits", "gt": 0 }, { "path": "mods.baanish.praetor.pod_r_air_hits", "gt": 0 },
+      { "path": "own.hp_frac", "eq": 1 }
+    ] }, "label": "both beams hit the target ahead" }
+  ]
+}

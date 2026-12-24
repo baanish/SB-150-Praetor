@@ -1,0 +1,78 @@
+{
+  "mission": "praetor_agrapol_menu.mission.json",
+  "observe": true,
+  "mods": "clean",
+  "plugins": [
+    "../../.cache/blueprinter",
+    "../../.cache/centurion",
+    "../../build/dev"
+  ],
+  "config": { "baanish.centurion": { "Diagnostics": { "Enabled": true } } },
+  "checks": ["load_checks.cs"],
+  "speed": 1,
+  "timeout": 780,
+  "steps": [
+    { "hangar": { "open": "Agrapol Airbase" } },
+    { "wait": { "path": "hangar.open", "eq": true }, "timeout": 20 },
+    { "hangar": { "select": "baanish_praetor" } },
+    { "wait": { "all": [
+      { "path": "hangar.selected", "eq": "baanish_praetor" },
+      { "path": "hangar.preview", "eq": true },
+      { "path": "hangar.livery_loading", "eq": false }
+    ] }, "timeout": 30, "label": "Praetor preview ready" },
+    { "hangar": { "weapon": "baanish_praetor_b500_56", "station": 0 } },
+    { "hangar": { "weapon": "baanish_praetor_b250_112", "station": 1 } },
+    { "hangar": { "weapon": "baanish_praetor_b250lr_108", "station": 2 } },
+    { "hangar": { "weapon": "baanish_praetor_gbm500lr_56", "station": 3 } },
+    { "hangar": { "weapon": "baanish_praetor_laser_l", "station": 4 } },
+    { "hangar": { "weapon": "baanish_praetor_laser_r", "station": 5 } },
+    { "require": { "path": "hangar.weapons", "eq": "baanish_praetor_b500_56 baanish_praetor_b250_112 baanish_praetor_b250lr_108 baanish_praetor_gbm500lr_56 baanish_praetor_laser_l baanish_praetor_laser_r" }, "within": 5, "label": "four different racks selected together with both lasers" },
+    { "hangar": { "weapon": "baanish_praetor_b500_56", "station": 1 } },
+    { "hangar": { "weapon": "baanish_praetor_b500_56", "station": 2 } },
+    { "hangar": { "weapon": "baanish_praetor_b500_56", "station": 3 } },
+    { "hangar": { "buy": true } },
+    { "wait": { "path": "hangar.owned", "eq": true }, "timeout": 10 },
+    { "hangar": { "fuel": 0.4 } },
+    { "wait": { "all": [
+      { "path": "hangar.fuel_frac", "near": 0.4, "tol": 0.01 },
+      { "path": "hangar.can_fly", "eq": true }
+    ] }, "timeout": 10 },
+    { "hangar": { "fly": true } },
+    { "require": { "all": [
+      { "path": "own.type", "eq": "baanish_praetor" },
+      { "path": "own.alive", "eq": true },
+      { "path": "own.stations.0.ammo", "eq": 224 },
+      { "path": "own.gear", "eq": "down" },
+      { "path": "own.gs_mps", "lt": 0.5 },
+      { "path": "own.hp_frac", "eq": 1 }
+    ] }, "within": 45, "label": "loaded Praetor at rest on its gear" },
+    { "record": { "path": "own.engines.count" }, "label": "installed engines" },
+    { "record": { "path": "mods.baanish.centurion.mass_kg" }, "label": "taxi mass, kg" },
+    { "mark": { "label": "sortie" } },
+    { "fly": { "mode": "taxi" } },
+    { "wait": { "path": "own.gs_mps", "gt": 1 }, "timeout": 45, "label": "left the parking spot" },
+    { "wait": { "all": [
+      { "path": "fly.mode", "eq": "off" }, { "path": "own.gs_mps", "lt": 0.5 }
+    ] }, "timeout": 300, "label": "taxi complete" },
+    { "fly": { "mode": "takeoff", "alt_msl_m": 2000, "hdg_deg": 323.5, "throttle": 1 } },
+    { "require": { "all": [
+      { "path": "own.alt_agl_m", "gt": 30 }, { "path": "own.hp_frac", "eq": 1 },
+      { "not": { "event": "damage", "since": "sortie" } }
+    ] }, "within": 180, "label": "takeoff without a tail strike" },
+    { "record": { "path": "own.tas_mps" }, "label": "TAS at 30 m AGL, m/s" },
+    { "check": { "path": "own.alt_msl_m", "gt": 1700 }, "within": 240, "label": "climbed through 1700 m" },
+    { "fly": { "mode": "hold", "alt_msl_m": 2000, "hdg_deg": 323.5, "throttle": 0.65 } },
+    { "wait": { "path": "own.alt_msl_m", "near": 2000, "tol": 150 }, "timeout": 90 },
+    { "act": { "station": 0 } },
+    { "require": { "all": [
+      { "path": "own.station.name", "eq": "GPO-500" }, { "path": "own.station.ammo", "eq": 224 },
+      { "path": "own.station.safety", "eq": false }, { "path": "mods.baanish.praetor.bays_open", "eq": 0 }
+    ] }, "within": 15, "label": "four matching racks, doors shut" },
+    { "mark": { "label": "release" } },
+    { "act": { "fire": 1 } },
+    { "require": { "path": "mods.baanish.praetor.bays_open", "eq": 4 }, "within": 5, "label": "all four bays open on the same hold" },
+    { "check": { "custom": { "name": "LaunchFrame", "args": { "count": 8 } } }, "within": 8, "label": "eight launches in one frame" },
+    { "check": { "path": "mods.baanish.praetor.bays_open", "eq": 0 }, "within": 20, "label": "all four doors close" },
+    { "check": { "not": { "event": "damage", "since": "release" } }, "label": "no self-damage" }
+  ]
+}

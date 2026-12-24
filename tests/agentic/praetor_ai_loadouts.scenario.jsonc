@@ -1,0 +1,20 @@
+// The game's own deployment gives AI Praetors the standard loadouts. The draws are random, so three aircraft do not
+// always show all three.
+{
+  "mission": "praetor_ai_loadouts.mission.json",
+  "observe": true,
+  "mods": "clean",
+  "plugins": [
+    "../../.cache/blueprinter",
+    "../../.cache/centurion",
+    "../../build/dev"
+  ],
+  "config": { "baanish.centurion": { "Diagnostics": { "Enabled": true } } },
+  "timeout": 600,
+  "steps": [
+    { "require": { "path": "mods.baanish.centurion.ai_count", "gt": 0 }, "within": 60, "label": "an AI Praetor deployed" },
+    { "wait": { "path": "mods.baanish.centurion.ai_count", "gt": 2 }, "timeout": 400, "label": "three deployed" },
+    { "check": { "path": "mods.baanish.centurion.ai_loadout_customs", "eq": 0 }, "label": "every one carries a standard loadout" },
+    { "record": { "path": "mods.baanish.centurion.ai_loadouts" }, "label": "loadouts drawn" }
+  ]
+}

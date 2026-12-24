@@ -1,0 +1,60 @@
+// The PAB-80LR loadout. Held, the trigger opens all four bays and drops from all of them, until all 1440 are gone.
+{
+  "mission": "praetor_pab80lr.mission.json",
+  "mods": "clean",
+  "plugins": [
+    "../../.cache/blueprinter",
+    "../../.cache/centurion",
+    "../../build/dev"
+  ],
+  "checks": ["load_checks.cs"],
+  "speed": 1,
+  "timeout": 300,
+  "steps": [
+    { "require": { "all": [
+      { "path": "own.type", "eq": "baanish_praetor" }, { "path": "own.alive", "eq": true }, { "path": "own.hp_frac", "eq": 1 }
+    ] }, "label": "Praetor airborne and undamaged" },
+    { "fly": { "mode": "hold", "alt_msl_m": 3000, "hdg_deg": 90, "throttle": 0.65 } },
+    { "act": { "station": 0 } },
+    { "require": { "all": [
+      { "path": "own.gear", "eq": "up" }, { "path": "own.station.name", "eq": "PAB-80LR" },
+      { "path": "own.station.ammo", "eq": 1440 }, { "path": "mods.baanish.praetor.bays_open", "eq": 0 }
+    ] }, "within": 15, "label": "four 360-round racks on one station, doors shut" },
+    { "mark": { "label": "weighing" } },
+    { "mass": {} },
+    { "record": { "event": "mass", "field": "mass_kg", "since": "weighing" }, "label": "mass loaded, kg" },
+    { "spawn": { "kind": "vehicle", "type": "MBT1", "faction": "Boscali", "back_m": -15000, "name": "TankAhead" } },
+    { "track": { "unit": "TankAhead" } },
+    { "require": { "path": "contacts.TankAhead.live", "eq": true }, "within": 10, "label": "a target to guide on" },
+    { "act": { "target": "TankAhead" } },
+    { "camera": { "mode": "attached", "target": "own", "distance_m": 60, "hdg_deg": 20, "pitch_deg": -60 } },
+    { "wait": { "path": "own.alive", "eq": true }, "timeout": 6, "hold": 2 },
+    { "mark": { "label": "release" } },
+    { "act": { "fire": 30 } },
+    { "check": { "path": "mods.baanish.praetor.bays_open", "eq": 4 }, "within": 5, "label": "all four doors open under trigger" },
+    { "wait": { "path": "own.alive", "eq": true }, "timeout": 5, "hold": 3 },
+    { "screenshot": { "name": "pab80lr_drop", "hide_chat": true } },
+    { "wait": { "path": "own.alive", "eq": true }, "timeout": 40, "hold": 30, "label": "bombs leave" },
+    { "act": { "fire": 30 } },
+    { "check": { "path": "own.stations.0.ammo", "eq": 0 }, "within": 40, "label": "all four racks empty" },
+    { "check": { "custom": { "name": "EventsSinceMark", "args": { "event": "own_launch", "mark": "release", "min": 1440 } } },
+      "within": 12, "label": "all 1440 bombs completed rail travel" },
+    { "check": { "path": "mods.baanish.praetor.bays_open", "eq": 0 }, "within": 30, "label": "doors shut after the last drop" },
+    { "record": { "path": "mods.baanish.praetor.bay_1_door_gap_m" }, "label": "bay 1: least gap to a door, m" },
+    { "record": { "path": "mods.baanish.praetor.bay_2_door_gap_m" }, "label": "bay 2: least gap to a door, m" },
+    { "record": { "path": "mods.baanish.praetor.bay_3_door_gap_m" }, "label": "bay 3: least gap to a door, m" },
+    { "record": { "path": "mods.baanish.praetor.bay_4_door_gap_m" }, "label": "bay 4: least gap to a door, m" },
+    { "check": { "all": [
+      { "path": "mods.baanish.praetor.bay_1_stores_dropped", "eq": 360 }, { "path": "mods.baanish.praetor.bay_2_stores_dropped", "eq": 360 },
+      { "path": "mods.baanish.praetor.bay_3_stores_dropped", "eq": 360 }, { "path": "mods.baanish.praetor.bay_4_stores_dropped", "eq": 360 }
+    ] }, "label": "360 from each bay" },
+    { "check": { "all": [
+      { "path": "mods.baanish.praetor.bay_1_door_gap_m", "gt": 0 }, { "path": "mods.baanish.praetor.bay_2_door_gap_m", "gt": 0 },
+      { "path": "mods.baanish.praetor.bay_3_door_gap_m", "gt": 0 }, { "path": "mods.baanish.praetor.bay_4_door_gap_m", "gt": 0 }
+    ] }, "label": "no bomb touched a door" },
+    { "check": { "all": [
+      { "path": "own.alive", "eq": true }, { "path": "own.hp_frac", "eq": 1 },
+      { "not": { "event": "damage", "since": "release" } }
+    ] }, "for": 6, "label": "no self-damage" }
+  ]
+}

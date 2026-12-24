@@ -1,0 +1,12 @@
+.cache/
+.agentic/
+build/
+src/**/bin/
+src/**/obj/
+tests/**/bin/
+tests/**/obj/
+__pycache__/
+*.blend1
+tools/local-paths.json
+# Liveries painted with the game's faction roundels stay local.
+unity/**/mrb150_livery_*.png

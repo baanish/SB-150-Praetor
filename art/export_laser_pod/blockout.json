@@ -1,0 +1,691 @@
+{
+ "source_blend": ".cache/art/mrb150_laser_pod/laser_pod_finished.blend",
+ "axes": "Unity = (-x, z, -y) of Blender; pivots are world positions, bounds are part-local (in axes_unity)",
+ "parts": {
+  "laser_barrel": {
+   "fbx": "laser_barrel.fbx",
+   "blender_parent": "laser_turret",
+   "pivot_blender": [
+    0.0,
+    1.215,
+    -1.26
+   ],
+   "pivot_unity": [
+    -0.0,
+    -1.26,
+    -1.215
+   ],
+   "axes_unity": {
+    "right": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "up": [
+     -0.0,
+     1.0,
+     -0.0
+    ],
+    "forward": [
+     -0.0,
+     0.0,
+     1.0
+    ]
+   },
+   "props": {},
+   "sha256": "e43e6611cd85071d3a1fcb4d8eca7571f606e373dccb6a04cac1aab92d1051eb",
+   "bounds_blender": [
+    [
+     -0.29,
+     -0.322,
+     -0.37794
+    ],
+    [
+     0.29,
+     0.354,
+     0.37794
+    ]
+   ],
+   "bounds_unity": [
+    [
+     -0.29,
+     -0.37794,
+     -0.354
+    ],
+    [
+     0.29,
+     0.37794,
+     0.322
+    ]
+   ],
+   "tris": 1976,
+   "materials": [
+    [
+     "Centurion_skin",
+     1696
+    ],
+    [
+     "laser_lens",
+     280
+    ]
+   ],
+   "colliders": [],
+   "lod1": {
+    "tris": 560
+   }
+  },
+  "laser_barrel_R": {
+   "fbx": "laser_barrel_R.fbx",
+   "blender_parent": "laser_turret_R",
+   "pivot_blender": [
+    0.0,
+    1.215,
+    -1.26
+   ],
+   "pivot_unity": [
+    -0.0,
+    -1.26,
+    -1.215
+   ],
+   "axes_unity": {
+    "right": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "up": [
+     -0.0,
+     1.0,
+     -0.0
+    ],
+    "forward": [
+     -0.0,
+     0.0,
+     1.0
+    ]
+   },
+   "props": {},
+   "sha256": "9081e622eaa93990a7d549bc41a425b3508ee67a33c1352f59bf1239cd69f91b",
+   "bounds_blender": [
+    [
+     -0.29,
+     -0.322,
+     -0.37794
+    ],
+    [
+     0.29,
+     0.354,
+     0.37794
+    ]
+   ],
+   "bounds_unity": [
+    [
+     -0.29,
+     -0.37794,
+     -0.354
+    ],
+    [
+     0.29,
+     0.37794,
+     0.322
+    ]
+   ],
+   "tris": 1976,
+   "materials": [
+    [
+     "Centurion_skin",
+     1696
+    ],
+    [
+     "laser_lens",
+     280
+    ]
+   ],
+   "colliders": [],
+   "lod1": {
+    "tris": 560
+   }
+  },
+  "laser_beam": {
+   "fbx": null,
+   "blender_parent": "laser_barrel",
+   "pivot_blender": [
+    0.0,
+    0.885,
+    -1.26
+   ],
+   "pivot_unity": [
+    -0.0,
+    -1.26,
+    -0.885
+   ],
+   "axes_unity": {
+    "right": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "up": [
+     -0.0,
+     1.0,
+     -0.0
+    ],
+    "forward": [
+     -0.0,
+     0.0,
+     1.0
+    ]
+   },
+   "props": {}
+  },
+  "laser_beam_R": {
+   "fbx": null,
+   "blender_parent": "laser_barrel_R",
+   "pivot_blender": [
+    0.0,
+    0.885,
+    -1.26
+   ],
+   "pivot_unity": [
+    -0.0,
+    -1.26,
+    -0.885
+   ],
+   "axes_unity": {
+    "right": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "up": [
+     -0.0,
+     1.0,
+     -0.0
+    ],
+    "forward": [
+     -0.0,
+     0.0,
+     1.0
+    ]
+   },
+   "props": {}
+  },
+  "laser_pod": {
+   "fbx": "laser_pod.fbx",
+   "blender_parent": null,
+   "pivot_blender": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "pivot_unity": [
+    -0.0,
+    0.0,
+    -0.0
+   ],
+   "axes_unity": {
+    "right": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "up": [
+     -0.0,
+     1.0,
+     -0.0
+    ],
+    "forward": [
+     -0.0,
+     0.0,
+     1.0
+    ]
+   },
+   "props": {
+    "collider_names": "nose,tail,roof,pylon_front,pylon_rear",
+    "mass_kg": 650,
+    "glass_rgba": [
+     0.12,
+     0.18,
+     0.22,
+     0.26
+    ]
+   },
+   "sha256": "2a6420ee5f46025c7dffa1c57d0c236f6be7b2481dcb8319e19e8f100241c454",
+   "bounds_blender": [
+    [
+     -0.63997,
+     -3.11,
+     -1.776
+    ],
+    [
+     0.63997,
+     5.528,
+     0.02544
+    ]
+   ],
+   "bounds_unity": [
+    [
+     -0.63997,
+     -1.776,
+     -5.528
+    ],
+    [
+     0.63997,
+     0.02544,
+     3.11
+    ]
+   ],
+   "tris": 12544,
+   "materials": [
+    [
+     "Centurion_skin",
+     12300
+    ],
+    [
+     "pod_glass",
+     244
+    ]
+   ],
+   "colliders": [
+    {
+     "name": "laser_pod_colmesh0",
+     "verts": 90,
+     "tris": 176,
+     "bounds_unity": [
+      [
+       -0.59929,
+       -1.72929,
+       0.638
+      ],
+      [
+       0.59929,
+       -0.53071,
+       3.06533
+      ]
+     ]
+    },
+    {
+     "name": "laser_pod_colmesh1",
+     "verts": 125,
+     "tris": 246,
+     "bounds_unity": [
+      [
+       -0.60098,
+       -1.73101,
+       -5.462
+      ],
+      [
+       0.60071,
+       -0.52922,
+       -3.068
+      ]
+     ]
+    },
+    {
+     "name": "laser_pod_colmesh2",
+     "verts": 30,
+     "tris": 56,
+     "bounds_unity": [
+      [
+       -0.43675,
+       -0.717,
+       -3.012
+      ],
+      [
+       0.43675,
+       -0.52806,
+       0.582
+      ]
+     ]
+    },
+    {
+     "name": "laser_pod_colmesh3",
+     "verts": 81,
+     "tris": 158,
+     "bounds_unity": [
+      [
+       -0.15165,
+       -0.55816,
+       -0.52606
+      ],
+      [
+       0.15165,
+       -0.04449,
+       0.87076
+      ]
+     ]
+    },
+    {
+     "name": "laser_pod_colmesh4",
+     "verts": 88,
+     "tris": 172,
+     "bounds_unity": [
+      [
+       -0.0917,
+       -0.54349,
+       -2.63389
+      ],
+      [
+       0.0917,
+       -0.01588,
+       -1.94312
+      ]
+     ]
+    }
+   ],
+   "lod1": {
+    "tris": 3244
+   }
+  },
+  "laser_pod_R": {
+   "fbx": "laser_pod_R.fbx",
+   "blender_parent": null,
+   "pivot_blender": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "pivot_unity": [
+    -0.0,
+    0.0,
+    -0.0
+   ],
+   "axes_unity": {
+    "right": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "up": [
+     -0.0,
+     1.0,
+     -0.0
+    ],
+    "forward": [
+     -0.0,
+     0.0,
+     1.0
+    ]
+   },
+   "props": {
+    "collider_names": "nose,tail,roof,pylon_front,pylon_rear",
+    "mass_kg": 650,
+    "glass_rgba": [
+     0.12,
+     0.18,
+     0.22,
+     0.26
+    ]
+   },
+   "sha256": "bca968b6602cb879c167bc2de110a773a3c978b6f39f2cd3bae1d673bf6826f6",
+   "bounds_blender": [
+    [
+     -0.63997,
+     -3.11,
+     -1.776
+    ],
+    [
+     0.63997,
+     5.528,
+     0.02544
+    ]
+   ],
+   "bounds_unity": [
+    [
+     -0.63997,
+     -1.776,
+     -5.528
+    ],
+    [
+     0.63997,
+     0.02544,
+     3.11
+    ]
+   ],
+   "tris": 12544,
+   "materials": [
+    [
+     "Centurion_skin",
+     12300
+    ],
+    [
+     "pod_glass",
+     244
+    ]
+   ],
+   "colliders": [
+    {
+     "name": "laser_pod_R_colmesh0",
+     "verts": 90,
+     "tris": 176,
+     "bounds_unity": [
+      [
+       -0.59929,
+       -1.72929,
+       0.638
+      ],
+      [
+       0.59929,
+       -0.53071,
+       3.06533
+      ]
+     ]
+    },
+    {
+     "name": "laser_pod_R_colmesh1",
+     "verts": 125,
+     "tris": 246,
+     "bounds_unity": [
+      [
+       -0.60071,
+       -1.73101,
+       -5.462
+      ],
+      [
+       0.60098,
+       -0.52922,
+       -3.068
+      ]
+     ]
+    },
+    {
+     "name": "laser_pod_R_colmesh2",
+     "verts": 30,
+     "tris": 56,
+     "bounds_unity": [
+      [
+       -0.43675,
+       -0.717,
+       -3.012
+      ],
+      [
+       0.43675,
+       -0.52806,
+       0.582
+      ]
+     ]
+    },
+    {
+     "name": "laser_pod_R_colmesh3",
+     "verts": 81,
+     "tris": 158,
+     "bounds_unity": [
+      [
+       -0.15165,
+       -0.55816,
+       -0.52606
+      ],
+      [
+       0.15165,
+       -0.04449,
+       0.87076
+      ]
+     ]
+    },
+    {
+     "name": "laser_pod_R_colmesh4",
+     "verts": 88,
+     "tris": 172,
+     "bounds_unity": [
+      [
+       -0.0917,
+       -0.54349,
+       -2.63389
+      ],
+      [
+       0.0917,
+       -0.01588,
+       -1.94312
+      ]
+     ]
+    }
+   ],
+   "lod1": {
+    "tris": 3244
+   }
+  },
+  "laser_turret": {
+   "fbx": "laser_turret.fbx",
+   "blender_parent": "laser_pod",
+   "pivot_blender": [
+    0.0,
+    1.215,
+    -1.26
+   ],
+   "pivot_unity": [
+    -0.0,
+    -1.26,
+    -1.215
+   ],
+   "axes_unity": {
+    "right": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "up": [
+     -0.0,
+     1.0,
+     -0.0
+    ],
+    "forward": [
+     -0.0,
+     0.0,
+     1.0
+    ]
+   },
+   "props": {},
+   "sha256": "c551510c91aa60e84e4250866e15bb45cdc22e10ede88defc65540136e3841db",
+   "bounds_blender": [
+    [
+     -0.402,
+     -0.402,
+     -0.165
+    ],
+    [
+     0.402,
+     0.402,
+     0.485
+    ]
+   ],
+   "bounds_unity": [
+    [
+     -0.402,
+     -0.165,
+     -0.402
+    ],
+    [
+     0.402,
+     0.485,
+     0.402
+    ]
+   ],
+   "tris": 1556,
+   "materials": [
+    [
+     "Centurion_skin",
+     1556
+    ]
+   ],
+   "colliders": [],
+   "lod1": {
+    "tris": 280
+   }
+  },
+  "laser_turret_R": {
+   "fbx": "laser_turret_R.fbx",
+   "blender_parent": "laser_pod_R",
+   "pivot_blender": [
+    0.0,
+    1.215,
+    -1.26
+   ],
+   "pivot_unity": [
+    -0.0,
+    -1.26,
+    -1.215
+   ],
+   "axes_unity": {
+    "right": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "up": [
+     -0.0,
+     1.0,
+     -0.0
+    ],
+    "forward": [
+     -0.0,
+     0.0,
+     1.0
+    ]
+   },
+   "props": {},
+   "sha256": "aa843b1a83bd135aed7d7cd0cf9ad53716b648ad554707096f0b3a82a425e452",
+   "bounds_blender": [
+    [
+     -0.402,
+     -0.402,
+     -0.165
+    ],
+    [
+     0.402,
+     0.402,
+     0.485
+    ]
+   ],
+   "bounds_unity": [
+    [
+     -0.402,
+     -0.165,
+     -0.402
+    ],
+    [
+     0.402,
+     0.485,
+     0.402
+    ]
+   ],
+   "tris": 1556,
+   "materials": [
+    [
+     "Centurion_skin",
+     1556
+    ]
+   ],
+   "colliders": [],
+   "lod1": {
+    "tris": 280
+   }
+  }
+ },
+ "textures": {
+  "laser_pod_b.png": "1f5fc7dea63ccf9c1df4620230bb3ba5ad4ad59bebe302cc97c764dfbb2edfd1",
+  "laser_pod_paint.png": "0879aa5b18bf648901b4192c50eb9717c4f7c2bd64ed43f21aabd0f9cb1f9484",
+  "laser_pod_m.png": "563c067f9d45eb54da58c26b1e8735da894172c810404458394a33db7766da95",
+  "laser_pod_ao.png": "18fb6d307ff3b578fd64f0a00598a51a7706d8a09fdf21cef333e25c44677450",
+  "laser_pod_n.png": "2eca13f228f88986e565b28713dbce9e0e95363dcc4484f7d2de653d9b73233d"
+ }
+}

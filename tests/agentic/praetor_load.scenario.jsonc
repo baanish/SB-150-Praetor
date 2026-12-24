@@ -1,0 +1,41 @@
+// The Praetor loads on the installed Centurion and flies: right aircraft, six engines, four loaded bays, two pods, a full
+// wing extension, and pictures of its skin and of the parts it takes from the Centurion.
+{
+  "mission": "praetor_airborne.mission.json",
+  "mods": "clean",
+  "plugins": [
+    "../../.cache/blueprinter",
+    "../../.cache/centurion",
+    "../../build/dev"
+  ],
+  "config": { "baanish.centurion": { "Diagnostics": { "Enabled": true } } },
+  "timeout": 240,
+  "steps": [
+    { "require": { "all": [
+      { "path": "own.type", "eq": "baanish_praetor" }, { "path": "own.alive", "eq": true }, { "path": "own.hp_frac", "eq": 1 }
+    ] }, "label": "the Praetor is in the air, undamaged" },
+    { "fly": { "mode": "hold", "alt_msl_m": 3000, "hdg_deg": 90, "throttle": 0.65 } },
+    { "act": { "station": 0 } },
+    { "check": { "path": "own.engines.count", "eq": 6 }, "label": "six engines" },
+    { "check": { "all": [
+      { "path": "own.station.name", "eq": "GPO-500" }, { "path": "own.station.ammo", "eq": 224 },
+      { "path": "mods.baanish.praetor.pods_bound", "eq": 2 }, { "path": "mods.baanish.praetor.bays_open", "eq": 0 }
+    ] }, "within": 15, "label": "56 bombs in each of four shut bays, both laser pods bound" },
+    { "record": { "path": "mods.baanish.centurion.mass_kg" }, "label": "mass, kg" },
+    { "camera": { "mode": "orbit", "target": "own", "distance_m": 110, "hdg_deg": 215, "pitch_deg": 18 } },
+    { "wait": { "path": "own.alive", "eq": true }, "timeout": 6, "hold": 3 },
+    { "screenshot": { "name": "praetor_retracted", "hide_chat": true } },
+    { "camera": { "mode": "orbit", "target": "own", "distance_m": 45, "hdg_deg": 35, "pitch_deg": 8 } },
+    { "wait": { "path": "own.alive", "eq": true }, "timeout": 6, "hold": 3 },
+    { "screenshot": { "name": "praetor_nose", "hide_chat": true } },
+    { "config": { "guid": "baanish.centurion", "section": "Debug", "key": "SpanCommand", "value": "1" } },
+    { "check": { "path": "mods.baanish.centurion.span_frac", "gt": 0.99 }, "within": 40, "label": "the wing extends fully" },
+    { "camera": { "mode": "orbit", "target": "own", "distance_m": 230, "hdg_deg": 160, "pitch_deg": 25 } },
+    { "wait": { "path": "own.alive", "eq": true }, "timeout": 6, "hold": 3 },
+    { "screenshot": { "name": "praetor_extended", "hide_chat": true } },
+    { "camera": { "mode": "game" } },
+    { "wait": { "path": "own.alive", "eq": true }, "timeout": 8, "hold": 4 },
+    { "screenshot": { "name": "praetor_cockpit", "hide_chat": true } },
+    { "check": { "all": [ { "path": "own.alive", "eq": true }, { "path": "own.hp_frac", "eq": 1 }, { "not": { "event": "damage" } } ] }, "for": 5, "label": "still undamaged" }
+  ]
+}

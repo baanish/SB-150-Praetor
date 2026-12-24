@@ -1,0 +1,47 @@
+// The weapons spawn a second time in flight, as they do on a client joining a game. Both pods still work, and the
+// cockpit's stores page follows the bays. The game itself keeps the first spawn's weapons in HardpointsIndexes.
+{
+  "mission": "praetor_airborne.mission.json",
+  "mods": "clean",
+  "plugins": [
+    "../../.cache/blueprinter",
+    "../../.cache/centurion",
+    "../../build/dev"
+  ],
+  "speed": 1,
+  "timeout": 200,
+  "steps": [
+    { "require": { "all": [
+      { "path": "own.type", "eq": "baanish_praetor" }, { "path": "own.alive", "eq": true }, { "path": "own.hp_frac", "eq": 1 },
+      { "path": "mods.baanish.praetor.pods_bound", "eq": 2 }
+    ] }, "label": "Praetor airborne with both pods" },
+    { "fly": { "mode": "hold", "alt_msl_m": 3000, "hdg_deg": 90, "throttle": 0.65 } },
+    { "config": { "guid": "baanish.praetor", "section": "Debug", "key": "RespawnWeapons", "value": "1" } },
+    { "wait": { "path": "own.alive", "eq": true }, "timeout": 5, "hold": 2, "label": "the weapons have spawned again" },
+    { "record": { "path": "mods.baanish.praetor.pods_bound" }, "label": "pods bound after the respawn" },
+    { "check": { "all": [
+      { "path": "mods.baanish.praetor.pods_bound", "eq": 2 }, { "path": "mods.baanish.praetor.bays_shown_loaded", "eq": 4 }
+    ] }, "label": "both pods bound, four bays shown loaded" },
+    { "act": { "station": 1 } },
+    { "require": { "path": "own.station.name", "eq": "Laser Pods" }, "within": 10, "label": "lasers selected" },
+    { "spawn": { "kind": "aircraft", "type": "COIN", "faction": "Boscali", "back_m": -10500, "hdg_deg": 90, "speed_mps": 190, "hold_fire": true, "name": "Ahead" } },
+    { "require": { "path": "contacts.Ahead.live", "eq": true }, "within": 10, "label": "the target is tracked" },
+    { "act": { "target": "Ahead" } },
+    { "act": { "fire": 9 } },
+    { "check": { "all": [
+      { "path": "mods.baanish.praetor.pod_l_air_hits", "gt": 0 }, { "path": "mods.baanish.praetor.pod_r_air_hits", "gt": 0 },
+      { "path": "own.hp_frac", "eq": 1 }
+    ] }, "within": 10, "label": "both beams hit the target aimed at by hand" },
+    { "act": { "station": 0 } },
+    { "require": { "all": [ { "path": "own.station.name", "eq": "GPO-500" }, { "path": "own.station.ammo", "eq": 224 } ] }, "within": 10, "label": "bombs selected" },
+    { "act": { "fire": 10 } },
+    { "check": { "path": "own.stations.0.ammo", "eq": 0 }, "within": 35, "label": "all four bays emptied" },
+    { "check": { "path": "mods.baanish.praetor.bays_shown_loaded", "eq": 0 }, "label": "no bay shown loaded" },
+    { "wait": { "path": "own.alive", "eq": true }, "timeout": 10, "hold": 4, "label": "the trigger is let go, or the rearmed bombs would drop too" },
+    { "act": { "rearm": true } },
+    { "check": { "all": [
+      { "path": "own.stations.0.ammo", "eq": 224 }, { "path": "mods.baanish.praetor.bays_shown_loaded", "eq": 4 },
+      { "path": "mods.baanish.praetor.pods_bound", "eq": 2 }
+    ] }, "within": 10, "label": "a rearm fills the bays and leaves the pods bound" }
+  ]
+}

@@ -1,0 +1,62 @@
+// The Cruise Missiles loadout. One trigger pull opens all four bays and the missiles leave them in turn, until all four racks
+// are empty.
+{
+  "mission": "praetor_cruise_missiles.mission.json",
+  "mods": "clean",
+  "plugins": [
+    "../../.cache/blueprinter",
+    "../../.cache/centurion",
+    "../../build/dev"
+  ],
+  "config": { "baanish.centurion": { "Diagnostics": { "Enabled": true } } },
+  "checks": ["load_checks.cs"],
+  "speed": 1,
+  "timeout": 300,
+  "steps": [
+    { "require": { "all": [
+      { "path": "own.type", "eq": "baanish_praetor" }, { "path": "own.alive", "eq": true }, { "path": "own.hp_frac", "eq": 1 }
+    ] }, "label": "Praetor airborne and undamaged" },
+    { "fly": { "mode": "hold", "alt_msl_m": 3000, "hdg_deg": 90, "throttle": 0.65 } },
+    { "act": { "station": 0 } },
+    { "require": { "all": [
+      { "path": "own.station.name", "eq": "ALM-C450" }, { "path": "own.station.ammo", "eq": 128 },
+      { "path": "mods.baanish.praetor.bays_open", "eq": 0 }
+    ] }, "within": 15, "label": "four 32-round racks, doors shut" },
+    { "camera": { "mode": "attached", "target": "own", "distance_m": 60, "hdg_deg": 20, "pitch_deg": -60 } },
+    { "wait": { "path": "own.alive", "eq": true }, "timeout": 6, "hold": 2 },
+    { "screenshot": { "name": "cruise_missiles_shut", "hide_chat": true } },
+    { "spawn": { "kind": "vehicle", "type": "MBT1", "faction": "Boscali", "back_m": -30000, "name": "TankAhead" } },
+    { "track": { "unit": "TankAhead" } },
+    { "require": { "path": "contacts.TankAhead.live", "eq": true }, "within": 10, "label": "a target to guide on" },
+    { "act": { "target": "TankAhead" } },
+    { "mark": { "label": "release" } },
+    { "act": { "fire": 30 } },
+    { "require": { "path": "mods.baanish.praetor.bays_open", "eq": 4 }, "within": 5, "label": "all four bays open on one pull" },
+    { "wait": { "path": "own.alive", "eq": true }, "timeout": 5, "hold": 1 },
+    { "screenshot": { "name": "cruise_missiles_open", "hide_chat": true } },
+    { "check": { "path": "mods.baanish.praetor.bays_open", "eq": 4 }, "for": 25, "label": "all four stay open while the trigger is held" },
+    { "wait": { "path": "own.alive", "eq": true }, "timeout": 10, "hold": 4, "label": "missiles leave" },
+    { "act": { "target": "TankAhead" } },
+    { "act": { "fire": 30 } },
+    { "wait": { "path": "own.alive", "eq": true }, "timeout": 35, "hold": 30, "label": "missiles leave" },
+    { "act": { "target": "TankAhead" } },
+    { "act": { "fire": 30 } },
+    { "wait": { "path": "own.stations.0.ammo", "eq": 0 }, "timeout": 40, "label": "every rack empty" },
+    { "wait": { "path": "mods.baanish.praetor.bays_open", "eq": 0 }, "timeout": 40, "label": "doors shut again" },
+    { "record": { "path": "mods.baanish.praetor.bay_1_door_gap_m" }, "label": "bay 1: least gap to a door, m" },
+    { "record": { "path": "mods.baanish.praetor.bay_2_door_gap_m" }, "label": "bay 2: least gap to a door, m" },
+    { "record": { "path": "mods.baanish.praetor.bay_3_door_gap_m" }, "label": "bay 3: least gap to a door, m" },
+    { "record": { "path": "mods.baanish.praetor.bay_4_door_gap_m" }, "label": "bay 4: least gap to a door, m" },
+    { "check": { "all": [
+      { "path": "mods.baanish.praetor.bay_1_stores_dropped", "eq": 32 }, { "path": "mods.baanish.praetor.bay_2_stores_dropped", "eq": 32 },
+      { "path": "mods.baanish.praetor.bay_3_stores_dropped", "eq": 32 }, { "path": "mods.baanish.praetor.bay_4_stores_dropped", "eq": 32 }
+    ] }, "label": "32 from each bay" },
+    { "check": { "all": [
+      { "path": "mods.baanish.praetor.bay_1_door_gap_m", "gt": 0 }, { "path": "mods.baanish.praetor.bay_2_door_gap_m", "gt": 0 },
+      { "path": "mods.baanish.praetor.bay_3_door_gap_m", "gt": 0 }, { "path": "mods.baanish.praetor.bay_4_door_gap_m", "gt": 0 }
+    ] }, "label": "no missile touched a door" },
+    { "check": { "all": [
+      { "path": "own.hp_frac", "eq": 1 }, { "not": { "event": "damage", "since": "release" } }
+    ] }, "for": 5, "label": "no self-damage" }
+  ]
+}

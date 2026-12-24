@@ -1,0 +1,49 @@
+{
+  "mission": "praetor_airborne.mission.json",
+  "mods": "clean",
+  "plugins": [
+    "../../.cache/blueprinter",
+    "../../.cache/centurion",
+    "../../build/dev"
+  ],
+  "config": { "baanish.centurion": { "Diagnostics": { "Enabled": true } } },
+  "speed": 1,
+  "timeout": 150,
+  "steps": [
+    { "require": { "all": [
+      { "path": "own.type", "eq": "baanish_praetor" }, { "path": "own.alive", "eq": true },
+      { "path": "own.alt_agl_m", "gt": 2000 }, { "path": "own.hp_frac", "eq": 1 }
+    ] }, "label": "Praetor airborne and undamaged" },
+    { "fly": { "mode": "hold", "alt_msl_m": 3000, "hdg_deg": 90, "throttle": 0.65 } },
+    { "act": { "station": 0 } },
+    { "require": { "all": [
+      { "path": "own.station.name", "eq": "GPO-500" },
+      { "path": "mods.baanish.praetor.pods_bound", "eq": 2 },
+      { "path": "mods.baanish.praetor.pod_l_air_hits", "eq": 0 },
+      { "path": "mods.baanish.praetor.pod_r_air_hits", "eq": 0 },
+      { "path": "mods.baanish.praetor.pod_air_hits_outside_8km", "eq": 0 }
+    ] }, "within": 15, "label": "both pods bound, neither manually selected, no prior hits" },
+    { "spawn": { "kind": "aircraft", "type": "COIN", "faction": "Boscali", "back_m": -9500, "left_m": 3000, "down_m": 500, "hdg_deg": 270, "speed_mps": 150, "hold_fire": true, "name": "LeftCOIN" } },
+    { "spawn": { "kind": "aircraft", "type": "COIN", "faction": "Boscali", "back_m": -9500, "left_m": -3000, "down_m": 500, "hdg_deg": 270, "speed_mps": 150, "hold_fire": true, "name": "RightCOIN" } },
+    { "require": { "all": [
+      { "path": "truth.units.LeftCOIN.side", "eq": "hostile" }, { "path": "truth.units.LeftCOIN.range_m", "gt": 8500 },
+      { "path": "truth.units.RightCOIN.side", "eq": "hostile" }, { "path": "truth.units.RightCOIN.range_m", "gt": 8500 }
+    ] }, "within": 3, "label": "two enemy aircraft start outside 8 km" },
+    { "check": { "all": [
+      { "path": "mods.baanish.praetor.pod_l_air_hits", "eq": 0 },
+      { "path": "mods.baanish.praetor.pod_r_air_hits", "eq": 0 }
+    ] }, "for": 2, "label": "no hits on the distant aircraft" },
+    { "wait": { "all": [
+      { "path": "truth.units.LeftCOIN.range_m", "lt": 8000 },
+      { "path": "truth.units.RightCOIN.range_m", "lt": 8000 }
+    ] }, "timeout": 35, "label": "both hostiles entered the engagement envelope" },
+    { "check": { "all": [
+      { "path": "mods.baanish.praetor.pod_l_air_hits", "gt": 0 },
+      { "path": "mods.baanish.praetor.pod_r_air_hits", "gt": 0 },
+      { "path": "mods.baanish.praetor.pod_air_hits_outside_8km", "eq": 0 },
+      { "path": "own.alive", "eq": true }, { "path": "own.hp_frac", "eq": 1 }
+    ] }, "within": 20, "label": "both pods hit hostile aircraft automatically, no damage dealt beyond 8 km" },
+    { "record": { "path": "mods.baanish.praetor.pod_l_air_hits" }, "label": "left pod aircraft hits" },
+    { "record": { "path": "mods.baanish.praetor.pod_r_air_hits" }, "label": "right pod aircraft hits" }
+  ]
+}

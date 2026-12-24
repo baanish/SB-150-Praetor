@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>Praetor</AssemblyName>
+    <RootNamespace>Praetor</RootNamespace>
+    <Version>0.1.0</Version>
+    <Authors>baanish</Authors>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <Deterministic>true</Deterministic>
+    <!-- Debug information would carry the build folder's path into the DLL. -->
+    <DebugType>none</DebugType>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <!-- The game references a newer compression facade that this plugin never uses. -->
+    <NoWarn>$(NoWarn);MSB3277</NoWarn>
+    <!-- tools/Build-Praetor.ps1 passes these. PraetorDev adds the test readout; Bundle is the aircraft's .nobp. -->
+    <DefineConstants Condition="'$(PraetorDev)' == 'true'">$(DefineConstants);PRAETOR_DEV</DefineConstants>
+    <GameDir Condition="'$(GameDir)' == ''">$(NUCLEAR_OPTION_DIR)</GameDir>
+    <Managed>$(GameDir)/NuclearOption_Data/Managed</Managed>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="Centurion" HintPath="$(CenturionDll)" Private="false" />
+    <Reference Include="BepInEx" HintPath="$(GameDir)/BepInEx/core/BepInEx.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(GameDir)/BepInEx/core/0Harmony.dll" Private="false" />
+    <Reference Include="Assembly-CSharp" HintPath="$(Managed)/Assembly-CSharp.dll" Private="false" />
+    <Reference Include="Mirage" HintPath="$(Managed)/Mirage.dll" Private="false" />
+    <Reference Include="UniTask" HintPath="$(Managed)/UniTask.dll" Private="false" />
+    <Reference Include="Unity.TextMeshPro" HintPath="$(Managed)/Unity.TextMeshPro.dll" Private="false" />
+    <Reference Include="UnityEngine.UI" HintPath="$(Managed)/UnityEngine.UI.dll" Private="false" />
+    <Reference Include="UnityEngine" HintPath="$(Managed)/UnityEngine.dll" Private="false" />
+    <Reference Include="UnityEngine.CoreModule" HintPath="$(Managed)/UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="UnityEngine.PhysicsModule" HintPath="$(Managed)/UnityEngine.PhysicsModule.dll" Private="false" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(Bundle)' != ''">
+    <EmbeddedResource Include="$(Bundle)" LogicalName="$([System.IO.Path]::GetFileName('$(Bundle)'))" />
+  </ItemGroup>
+</Project>

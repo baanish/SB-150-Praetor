@@ -1,0 +1,44 @@
+{
+  "id": "baanish.praetor",
+  "displayName": "SB-150 Praetor",
+  "description": "A six-engine strategic bomber with four bays, a telescoping truss-braced wing and two laser defence pods. Spawns from large hangars for both factions. Needs the MRB-100 Centurion and Blueprinter.",
+  "tags": [
+    "mod",
+    "aircraft",
+    "blueprinter"
+  ],
+  "urls": [
+    {
+      "name": "info",
+      "url": "https://github.com/baanish/SB-150-Praetor#readme"
+    }
+  ],
+  "authors": [
+    "baanish"
+  ],
+  "isClientOrServer": "Both",
+  "githubOwner": "baanish",
+  "githubRepoName": "SB-150-Praetor",
+  "autoUpdateArtifacts": "True",
+  "artifacts": [
+    {
+      "fileName": "Praetor-v@VERSION@-nomm.zip",
+      "version": "@VERSION@",
+      "category": "preRelease",
+      "type": "plugin",
+      "gameVersion": "@GAME_VERSION@",
+      "downloadUrl": "https://github.com/baanish/SB-150-Praetor/releases/download/v@VERSION@/Praetor-v@VERSION@-nomm.zip",
+      "hash": "sha256:@SHA256@",
+      "dependencies": [
+        {
+          "id": "baanish.centurion",
+          "version": "0.5.0"
+        },
+        {
+          "id": "com.nikkorap.blueprinter",
+          "version": "2.2.1"
+        }
+      ]
+    }
+  ]
+}

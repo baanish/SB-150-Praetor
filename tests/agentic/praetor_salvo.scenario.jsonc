@@ -1,0 +1,40 @@
+{
+  "mission": "praetor_airborne.mission.json",
+  "mods": "clean",
+  "plugins": [
+    "../../.cache/blueprinter",
+    "../../.cache/centurion",
+    "../../build/dev"
+  ],
+  "config": { "baanish.centurion": { "Diagnostics": { "Enabled": true } } },
+  "checks": ["load_checks.cs"],
+  "speed": 1,
+  "timeout": 120,
+  "steps": [
+    { "require": { "path": "own.type", "eq": "baanish_praetor" } },
+    { "fly": { "mode": "hold", "alt_msl_m": 3000, "hdg_deg": 90, "throttle": 0.65 } },
+    { "act": { "station": 0 } },
+    { "require": { "all": [
+      { "path": "own.station.name", "eq": "GPO-500" }, { "path": "own.station.ammo", "eq": 224 },
+      { "path": "own.station.safety", "eq": false }, { "path": "own.hp_frac", "eq": 1 }
+    ] }, "within": 15, "label": "four intact racks" },
+    { "mark": { "label": "release" } },
+    { "act": { "fire": 0.05 } },
+    { "wait": { "path": "own.station.ammo", "eq": 223 }, "hold": 0.4, "timeout": 2 },
+    { "act": { "fire": 0.05 } },
+    { "wait": { "path": "own.station.ammo", "eq": 222 }, "hold": 0.4, "timeout": 2 },
+    { "act": { "fire": 0.05 } },
+    { "require": { "path": "own.station.ammo", "eq": 221 }, "for": 0.4, "within": 2, "label": "one bomb per tap" },
+    { "act": { "fire": 14 } },
+    { "require": { "path": "mods.baanish.praetor.bays_open", "eq": 4 }, "within": 5, "label": "all four doors open" },
+    { "require": { "path": "own.stations.0.ammo", "eq": 0 }, "within": 20, "label": "hold empties all four racks" },
+    { "check": { "custom": { "name": "EventsSinceMark", "args": { "event": "own_launch", "mark": "release", "min": 224 } } },
+      "within": 20, "label": "all 224 stores finished rail travel" },
+    { "check": { "custom": { "name": "LaunchFrame", "args": { "count": 4 } } }, "label": "four together at the layer boundary" },
+    { "check": { "custom": { "name": "LaunchFrame", "args": { "count": 8 } } }, "label": "eight together on a full layer" },
+    { "check": { "all": [
+      { "path": "own.hp_frac", "eq": 1 }, { "not": { "event": "damage", "since": "release" } },
+      { "not": { "event": "part_detached", "since": "release" } }
+    ] }, "for": 6, "label": "aircraft intact after release" }
+  ]
+}

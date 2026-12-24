@@ -1,0 +1,65 @@
+// The Drones loadout: two Q-4Ds in every bay, one above the other, A2A in bays 1 and 3 and A2G in 2 and 4. The two kinds are
+// two weapon stations, so a held trigger releases four. All eight must fly away under the game's AI without touching the
+// Praetor.
+{
+  "mission": "praetor_drones.mission.json",
+  "mods": "clean",
+  "plugins": [
+    "../../.cache/blueprinter",
+    "../../.cache/centurion",
+    "../../build/dev"
+  ],
+  "config": { "baanish.centurion": { "Diagnostics": { "Enabled": true } } },
+  "checks": ["load_checks.cs", "drone_checks.cs"],
+  "speed": 1,
+  "timeout": 300,
+  "steps": [
+    { "require": { "all": [
+      { "path": "own.type", "eq": "baanish_praetor" }, { "path": "own.alive", "eq": true }, { "path": "own.hp_frac", "eq": 1 }
+    ] }, "label": "Praetor airborne and undamaged" },
+    { "fly": { "mode": "hold", "alt_msl_m": 3000, "hdg_deg": 90, "throttle": 0.65 } },
+    { "require": { "all": [ { "path": "own.gear", "eq": "up" }, { "path": "mods.baanish.praetor.bays_open", "eq": 0 } ] }, "within": 15, "label": "gear up, doors shut" },
+    { "record": { "path": "truth.ai.nearest_range_m" }, "label": "nearest AI aircraft before release, m" },
+    { "record": { "path": "mods.baanish.centurion.mass_kg" }, "label": "mass, kg" },
+    { "camera": { "mode": "attached", "target": "own", "distance_m": 60, "hdg_deg": 20, "pitch_deg": -60 } },
+    { "wait": { "path": "own.alive", "eq": true }, "timeout": 6, "hold": 2 },
+    { "screenshot": { "name": "drones_shut", "hide_chat": true } },
+    { "mark": { "label": "release" } },
+    { "act": { "station": 0 } },
+    { "require": { "all": [
+      { "path": "own.station.name", "eq": "Q-4D (A2A)" }, { "path": "own.station.ammo", "eq": 4 }, { "path": "own.station.ready", "eq": true }
+    ] }, "within": 10, "label": "Q-4D (A2A): two in bay 1, two in bay 3" },
+    { "act": { "fire": 5 } },
+    { "check": { "path": "mods.baanish.praetor.bays_open", "gt": 1 }, "within": 5, "label": "both their bays open on one held pull" },
+    { "screenshot": { "name": "drones_a2a_open", "hide_chat": true } },
+    { "require": { "path": "own.station.ammo", "eq": 0 }, "within": 5, "label": "all four Q-4D (A2A) away" },
+    { "wait": { "path": "own.alive", "eq": true }, "timeout": 10, "hold": 6 },
+    { "check": { "custom": { "name": "DronesClear", "args": { "type": "UCAV1", "min": 4, "min_m": 30 } } }, "within": 5, "label": "four drones clear of the Praetor" },
+    { "record": { "path": "mods.baanish.praetor.bay_1_door_gap_m" }, "label": "bay 1: least gap to a door, m" },
+    { "record": { "path": "mods.baanish.praetor.bay_3_door_gap_m" }, "label": "bay 3: least gap to a door, m" },
+    { "check": { "all": [
+      { "path": "mods.baanish.praetor.bay_1_stores_dropped", "eq": 2 }, { "path": "mods.baanish.praetor.bay_3_stores_dropped", "eq": 2 },
+      { "path": "mods.baanish.praetor.bay_1_door_gap_m", "gt": 0 }, { "path": "mods.baanish.praetor.bay_3_door_gap_m", "gt": 0 }
+    ] }, "label": "two drones each from bays 1 and 3, none touched a door" },
+    { "screenshot": { "name": "drones_a2a_away", "hide_chat": true } },
+    { "act": { "station": 1 } },
+    { "require": { "all": [
+      { "path": "own.station.name", "eq": "Q-4D (A2G)" }, { "path": "own.station.ammo", "eq": 4 }, { "path": "own.station.ready", "eq": true }
+    ] }, "within": 10, "label": "Q-4D (A2G): two in bay 2, two in bay 4" },
+    { "act": { "fire": 5 } },
+    { "check": { "path": "mods.baanish.praetor.bays_open", "gt": 1 }, "within": 5, "label": "both their bays open on one held pull" },
+    { "screenshot": { "name": "drones_a2g_open", "hide_chat": true } },
+    { "require": { "path": "own.station.ammo", "eq": 0 }, "within": 5, "label": "all four Q-4D (A2G) away" },
+    { "wait": { "path": "own.alive", "eq": true }, "timeout": 10, "hold": 6 },
+    { "check": { "custom": { "name": "DronesClear", "args": { "type": "UCAV1", "min": 8, "min_m": 30 } } }, "within": 5, "label": "all eight drones clear of the Praetor" },
+    { "record": { "path": "mods.baanish.praetor.bay_2_door_gap_m" }, "label": "bay 2: least gap to a door, m" },
+    { "record": { "path": "mods.baanish.praetor.bay_4_door_gap_m" }, "label": "bay 4: least gap to a door, m" },
+    { "check": { "all": [
+      { "path": "mods.baanish.praetor.bay_2_stores_dropped", "eq": 2 }, { "path": "mods.baanish.praetor.bay_4_stores_dropped", "eq": 2 },
+      { "path": "mods.baanish.praetor.bay_2_door_gap_m", "gt": 0 }, { "path": "mods.baanish.praetor.bay_4_door_gap_m", "gt": 0 }
+    ] }, "label": "two drones each from bays 2 and 4, none touched a door" },
+    { "wait": { "custom": { "name": "DronesFlying", "args": { "type": "UCAV1", "min": 8, "min_alt_m": 100, "min_speed_mps": 80, "window_s": 5 } } }, "timeout": 40, "label": "all eight drones fly" },
+    { "check": { "custom": { "name": "DronesFlying", "args": { "type": "UCAV1", "min": 8, "min_alt_m": 100, "min_speed_mps": 80, "window_s": 5 } } }, "for": 20, "label": "all eight keep flying for 20 s" },
+    { "check": { "all": [ { "path": "own.hp_frac", "eq": 1 }, { "not": { "event": "damage", "since": "release" } } ] }, "label": "no self-damage" }
+  ]
+}

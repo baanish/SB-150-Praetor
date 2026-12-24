@@ -1,0 +1,115 @@
+// The cockpit's engine page shows all six engines, and each gauge follows its own: with the throttle held, the engines are
+// shot out one at a time, out of order, and each time that engine's gauge falls while the running engines' gauges hold.
+// The labels count the engines 1 to 6 from left to right, so engine5, the left wing's outer one, is ENG 1.
+// Each engine is stopped by destroying its nozzle, which takes three hits.
+{
+  "mission": "praetor_airborne.mission.json",
+  "mods": "clean",
+  "plugins": [
+    "../../.cache/blueprinter",
+    "../../.cache/centurion",
+    "../../build/dev"
+  ],
+  "speed": 1,
+  "timeout": 400,
+  "steps": [
+    { "require": { "all": [
+      { "path": "own.type", "eq": "baanish_praetor" }, { "path": "own.alive", "eq": true }, { "path": "own.hp_frac", "eq": 1 }
+    ] }, "label": "the Praetor is in the air, undamaged" },
+    { "fly": { "mode": "hold", "alt_msl_m": 3000, "hdg_deg": 90, "throttle": 0.65 } },
+    { "camera": { "mode": "cockpit", "hdg_deg": 28, "pitch_deg": -24 } },
+    { "wait": { "path": "own.alive", "eq": true }, "timeout": 20, "hold": 15, "label": "the engines settle" },
+    { "check": { "all": [
+      { "path": "mods.baanish.praetor.engine1_shown_title", "eq": "ENG 3" }, { "path": "mods.baanish.praetor.engine1_fire_warning", "eq": "ENGINE 3 FIRE" },
+      { "path": "mods.baanish.praetor.engine2_shown_title", "eq": "ENG 4" }, { "path": "mods.baanish.praetor.engine2_fire_warning", "eq": "ENGINE 4 FIRE" },
+      { "path": "mods.baanish.praetor.engine3_shown_title", "eq": "ENG 2" }, { "path": "mods.baanish.praetor.engine3_fire_warning", "eq": "ENGINE 2 FIRE" },
+      { "path": "mods.baanish.praetor.engine4_shown_title", "eq": "ENG 5" }, { "path": "mods.baanish.praetor.engine4_fire_warning", "eq": "ENGINE 5 FIRE" },
+      { "path": "mods.baanish.praetor.engine5_shown_title", "eq": "ENG 1" }, { "path": "mods.baanish.praetor.engine5_fire_warning", "eq": "ENGINE 1 FIRE" },
+      { "path": "mods.baanish.praetor.engine6_shown_title", "eq": "ENG 6" }, { "path": "mods.baanish.praetor.engine6_fire_warning", "eq": "ENGINE 6 FIRE" }
+    ] }, "label": "each engine's gauge and fire warning carry the same number" },
+    { "check": { "all": [
+      { "path": "mods.baanish.praetor.engine1_shown_thrust_kn", "gt": 50 }, { "path": "mods.baanish.praetor.engine1_shown_rpm_pct", "gt": 60 }, { "path": "mods.baanish.praetor.engine1_shown_status", "eq": "NOMINAL" },
+      { "path": "mods.baanish.praetor.engine2_shown_thrust_kn", "gt": 50 }, { "path": "mods.baanish.praetor.engine2_shown_rpm_pct", "gt": 60 }, { "path": "mods.baanish.praetor.engine2_shown_status", "eq": "NOMINAL" },
+      { "path": "mods.baanish.praetor.engine3_shown_thrust_kn", "gt": 50 }, { "path": "mods.baanish.praetor.engine3_shown_rpm_pct", "gt": 60 }, { "path": "mods.baanish.praetor.engine3_shown_status", "eq": "NOMINAL" },
+      { "path": "mods.baanish.praetor.engine4_shown_thrust_kn", "gt": 50 }, { "path": "mods.baanish.praetor.engine4_shown_rpm_pct", "gt": 60 }, { "path": "mods.baanish.praetor.engine4_shown_status", "eq": "NOMINAL" },
+      { "path": "mods.baanish.praetor.engine5_shown_thrust_kn", "gt": 50 }, { "path": "mods.baanish.praetor.engine5_shown_rpm_pct", "gt": 60 }, { "path": "mods.baanish.praetor.engine5_shown_status", "eq": "NOMINAL" },
+      { "path": "mods.baanish.praetor.engine6_shown_thrust_kn", "gt": 50 }, { "path": "mods.baanish.praetor.engine6_shown_rpm_pct", "gt": 60 }, { "path": "mods.baanish.praetor.engine6_shown_status", "eq": "NOMINAL" }
+    ] }, "within": 5, "label": "all six gauges read a running engine" },
+    { "screenshot": { "name": "engine_page_running", "hide_chat": true } },
+    { "act": { "damage": "nozzle_5", "amount": 1 } },
+    { "act": { "damage": "nozzle_5", "amount": 1 } },
+    { "act": { "damage": "nozzle_5", "amount": 1 } },
+    { "sleep": 1 },
+    { "screenshot": { "name": "engine_1_fire", "hide_chat": true } },
+    { "check": { "all": [
+      { "path": "mods.baanish.praetor.engine1_shown_thrust_kn", "gt": 50 }, { "path": "mods.baanish.praetor.engine1_shown_rpm_pct", "gt": 60 },
+      { "path": "mods.baanish.praetor.engine2_shown_thrust_kn", "gt": 50 }, { "path": "mods.baanish.praetor.engine2_shown_rpm_pct", "gt": 60 },
+      { "path": "mods.baanish.praetor.engine3_shown_thrust_kn", "gt": 50 }, { "path": "mods.baanish.praetor.engine3_shown_rpm_pct", "gt": 60 },
+      { "path": "mods.baanish.praetor.engine4_shown_thrust_kn", "gt": 50 }, { "path": "mods.baanish.praetor.engine4_shown_rpm_pct", "gt": 60 },
+      { "path": "mods.baanish.praetor.engine5_shown_thrust_kn", "lt": 5 }, { "path": "mods.baanish.praetor.engine5_thrust_kn", "lt": 5 }, { "path": "mods.baanish.praetor.engine5_shown_status", "eq": "INOPERABLE" },
+      { "path": "mods.baanish.praetor.engine6_shown_thrust_kn", "gt": 50 }, { "path": "mods.baanish.praetor.engine6_shown_rpm_pct", "gt": 60 }
+    ] }, "within": 25, "label": "engine 1 is out, and only the gauges of the engine shot out are down" },
+    { "act": { "damage": "nozzle_1", "amount": 1 } },
+    { "act": { "damage": "nozzle_1", "amount": 1 } },
+    { "act": { "damage": "nozzle_1", "amount": 1 } },
+    { "sleep": 1 },
+    { "screenshot": { "name": "engine_3_fire", "hide_chat": true } },
+    { "check": { "all": [
+      { "path": "mods.baanish.praetor.engine1_shown_thrust_kn", "lt": 5 }, { "path": "mods.baanish.praetor.engine1_thrust_kn", "lt": 5 }, { "path": "mods.baanish.praetor.engine1_shown_status", "eq": "INOPERABLE" },
+      { "path": "mods.baanish.praetor.engine2_shown_thrust_kn", "gt": 50 }, { "path": "mods.baanish.praetor.engine2_shown_rpm_pct", "gt": 60 },
+      { "path": "mods.baanish.praetor.engine3_shown_thrust_kn", "gt": 50 }, { "path": "mods.baanish.praetor.engine3_shown_rpm_pct", "gt": 60 },
+      { "path": "mods.baanish.praetor.engine4_shown_thrust_kn", "gt": 50 }, { "path": "mods.baanish.praetor.engine4_shown_rpm_pct", "gt": 60 },
+      { "path": "mods.baanish.praetor.engine5_shown_thrust_kn", "lt": 5 }, { "path": "mods.baanish.praetor.engine5_thrust_kn", "lt": 5 }, { "path": "mods.baanish.praetor.engine5_shown_status", "eq": "INOPERABLE" },
+      { "path": "mods.baanish.praetor.engine6_shown_thrust_kn", "gt": 50 }, { "path": "mods.baanish.praetor.engine6_shown_rpm_pct", "gt": 60 }
+    ] }, "within": 25, "label": "engine 3 is out, and only the gauges of the 2 engines shot out are down" },
+    { "act": { "damage": "nozzle_6", "amount": 1 } },
+    { "act": { "damage": "nozzle_6", "amount": 1 } },
+    { "act": { "damage": "nozzle_6", "amount": 1 } },
+    { "sleep": 1 },
+    { "screenshot": { "name": "engine_6_fire", "hide_chat": true } },
+    { "check": { "all": [
+      { "path": "mods.baanish.praetor.engine1_shown_thrust_kn", "lt": 5 }, { "path": "mods.baanish.praetor.engine1_thrust_kn", "lt": 5 }, { "path": "mods.baanish.praetor.engine1_shown_status", "eq": "INOPERABLE" },
+      { "path": "mods.baanish.praetor.engine2_shown_thrust_kn", "gt": 50 }, { "path": "mods.baanish.praetor.engine2_shown_rpm_pct", "gt": 60 },
+      { "path": "mods.baanish.praetor.engine3_shown_thrust_kn", "gt": 50 }, { "path": "mods.baanish.praetor.engine3_shown_rpm_pct", "gt": 60 },
+      { "path": "mods.baanish.praetor.engine4_shown_thrust_kn", "gt": 50 }, { "path": "mods.baanish.praetor.engine4_shown_rpm_pct", "gt": 60 },
+      { "path": "mods.baanish.praetor.engine5_shown_thrust_kn", "lt": 5 }, { "path": "mods.baanish.praetor.engine5_thrust_kn", "lt": 5 }, { "path": "mods.baanish.praetor.engine5_shown_status", "eq": "INOPERABLE" },
+      { "path": "mods.baanish.praetor.engine6_shown_thrust_kn", "lt": 5 }, { "path": "mods.baanish.praetor.engine6_thrust_kn", "lt": 5 }, { "path": "mods.baanish.praetor.engine6_shown_status", "eq": "INOPERABLE" }
+    ] }, "within": 25, "label": "engine 6 is out, and only the gauges of the 3 engines shot out are down" },
+    { "camera": { "mode": "cockpit", "hdg_deg": 38, "pitch_deg": -36 } },
+    { "sleep": 1 },
+    { "screenshot": { "name": "engine_page_three_out", "hide_chat": true } },
+    { "act": { "damage": "nozzle_3", "amount": 1 } },
+    { "act": { "damage": "nozzle_3", "amount": 1 } },
+    { "act": { "damage": "nozzle_3", "amount": 1 } },
+    { "check": { "all": [
+      { "path": "mods.baanish.praetor.engine1_shown_thrust_kn", "lt": 5 }, { "path": "mods.baanish.praetor.engine1_thrust_kn", "lt": 5 }, { "path": "mods.baanish.praetor.engine1_shown_status", "eq": "INOPERABLE" },
+      { "path": "mods.baanish.praetor.engine2_shown_thrust_kn", "gt": 50 }, { "path": "mods.baanish.praetor.engine2_shown_rpm_pct", "gt": 60 },
+      { "path": "mods.baanish.praetor.engine3_shown_thrust_kn", "lt": 5 }, { "path": "mods.baanish.praetor.engine3_thrust_kn", "lt": 5 }, { "path": "mods.baanish.praetor.engine3_shown_status", "eq": "INOPERABLE" },
+      { "path": "mods.baanish.praetor.engine4_shown_thrust_kn", "gt": 50 }, { "path": "mods.baanish.praetor.engine4_shown_rpm_pct", "gt": 60 },
+      { "path": "mods.baanish.praetor.engine5_shown_thrust_kn", "lt": 5 }, { "path": "mods.baanish.praetor.engine5_thrust_kn", "lt": 5 }, { "path": "mods.baanish.praetor.engine5_shown_status", "eq": "INOPERABLE" },
+      { "path": "mods.baanish.praetor.engine6_shown_thrust_kn", "lt": 5 }, { "path": "mods.baanish.praetor.engine6_thrust_kn", "lt": 5 }, { "path": "mods.baanish.praetor.engine6_shown_status", "eq": "INOPERABLE" }
+    ] }, "within": 25, "label": "engine 2 is out, and only the gauges of the 4 engines shot out are down" },
+    { "act": { "damage": "nozzle_4", "amount": 1 } },
+    { "act": { "damage": "nozzle_4", "amount": 1 } },
+    { "act": { "damage": "nozzle_4", "amount": 1 } },
+    { "check": { "all": [
+      { "path": "mods.baanish.praetor.engine1_shown_thrust_kn", "lt": 5 }, { "path": "mods.baanish.praetor.engine1_thrust_kn", "lt": 5 }, { "path": "mods.baanish.praetor.engine1_shown_status", "eq": "INOPERABLE" },
+      { "path": "mods.baanish.praetor.engine2_shown_thrust_kn", "gt": 50 }, { "path": "mods.baanish.praetor.engine2_shown_rpm_pct", "gt": 60 },
+      { "path": "mods.baanish.praetor.engine3_shown_thrust_kn", "lt": 5 }, { "path": "mods.baanish.praetor.engine3_thrust_kn", "lt": 5 }, { "path": "mods.baanish.praetor.engine3_shown_status", "eq": "INOPERABLE" },
+      { "path": "mods.baanish.praetor.engine4_shown_thrust_kn", "lt": 5 }, { "path": "mods.baanish.praetor.engine4_thrust_kn", "lt": 5 }, { "path": "mods.baanish.praetor.engine4_shown_status", "eq": "INOPERABLE" },
+      { "path": "mods.baanish.praetor.engine5_shown_thrust_kn", "lt": 5 }, { "path": "mods.baanish.praetor.engine5_thrust_kn", "lt": 5 }, { "path": "mods.baanish.praetor.engine5_shown_status", "eq": "INOPERABLE" },
+      { "path": "mods.baanish.praetor.engine6_shown_thrust_kn", "lt": 5 }, { "path": "mods.baanish.praetor.engine6_thrust_kn", "lt": 5 }, { "path": "mods.baanish.praetor.engine6_shown_status", "eq": "INOPERABLE" }
+    ] }, "within": 25, "label": "engine 5 is out, and only the gauges of the 5 engines shot out are down" },
+    { "act": { "damage": "nozzle_2", "amount": 1 } },
+    { "act": { "damage": "nozzle_2", "amount": 1 } },
+    { "act": { "damage": "nozzle_2", "amount": 1 } },
+    { "check": { "all": [
+      { "path": "mods.baanish.praetor.engine1_shown_thrust_kn", "lt": 5 }, { "path": "mods.baanish.praetor.engine1_thrust_kn", "lt": 5 }, { "path": "mods.baanish.praetor.engine1_shown_status", "eq": "INOPERABLE" },
+      { "path": "mods.baanish.praetor.engine2_shown_thrust_kn", "lt": 5 }, { "path": "mods.baanish.praetor.engine2_thrust_kn", "lt": 5 }, { "path": "mods.baanish.praetor.engine2_shown_status", "eq": "INOPERABLE" },
+      { "path": "mods.baanish.praetor.engine3_shown_thrust_kn", "lt": 5 }, { "path": "mods.baanish.praetor.engine3_thrust_kn", "lt": 5 }, { "path": "mods.baanish.praetor.engine3_shown_status", "eq": "INOPERABLE" },
+      { "path": "mods.baanish.praetor.engine4_shown_thrust_kn", "lt": 5 }, { "path": "mods.baanish.praetor.engine4_thrust_kn", "lt": 5 }, { "path": "mods.baanish.praetor.engine4_shown_status", "eq": "INOPERABLE" },
+      { "path": "mods.baanish.praetor.engine5_shown_thrust_kn", "lt": 5 }, { "path": "mods.baanish.praetor.engine5_thrust_kn", "lt": 5 }, { "path": "mods.baanish.praetor.engine5_shown_status", "eq": "INOPERABLE" },
+      { "path": "mods.baanish.praetor.engine6_shown_thrust_kn", "lt": 5 }, { "path": "mods.baanish.praetor.engine6_thrust_kn", "lt": 5 }, { "path": "mods.baanish.praetor.engine6_shown_status", "eq": "INOPERABLE" }
+    ] }, "within": 25, "label": "engine 4 is out, and only the gauges of the 6 engines shot out are down" }
+  ]
+}

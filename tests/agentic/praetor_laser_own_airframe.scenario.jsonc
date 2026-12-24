@@ -1,0 +1,37 @@
+// The airframe stops the beams: with the target straight above, both lasers fire up into the wing they hang from. Neither
+// touches the target, and the wing takes no damage. praetor_laser_manual is the control: the same trigger hits a target
+// ahead, whose beams cross only their own pods.
+{
+  "mission": "praetor_airborne.mission.json",
+  "mods": "clean",
+  "plugins": [
+    "../../.cache/blueprinter",
+    "../../.cache/centurion",
+    "../../build/dev"
+  ],
+  "config": { "baanish.centurion": { "Diagnostics": { "Enabled": true } } },
+  "speed": 1,
+  "timeout": 150,
+  "steps": [
+    { "require": { "all": [
+      { "path": "own.type", "eq": "baanish_praetor" }, { "path": "own.alive", "eq": true }, { "path": "own.hp_frac", "eq": 1 }
+    ] }, "label": "Praetor airborne and undamaged" },
+    { "fly": { "mode": "hold", "alt_msl_m": 3000, "hdg_deg": 90, "throttle": 0.65 } },
+    { "act": { "station": 1 } },
+    { "require": { "all": [
+      { "path": "own.station.name", "eq": "Laser Pods" }, { "path": "mods.baanish.praetor.pods_bound", "eq": 2 }
+    ] }, "within": 15, "label": "both lasers selected" },
+    { "spawn": { "kind": "aircraft", "type": "COIN", "faction": "Boscali", "back_m": -100, "down_m": -2500, "hdg_deg": 90, "speed_mps": 190, "hold_fire": true, "name": "Overhead" } },
+    { "require": { "path": "contacts.Overhead.live", "eq": true }, "within": 10, "label": "the target is tracked" },
+    { "act": { "target": "Overhead" } },
+    { "camera": { "mode": "orbit", "target": "own", "distance_m": 70, "hdg_deg": 20, "pitch_deg": -8 } },
+    { "act": { "fire": 4 } },
+    { "wait": { "path": "own.alive", "eq": true }, "timeout": 4, "hold": 2, "label": "two seconds of beam" },
+    { "screenshot": { "name": "praetor_beams_blocked", "hide_chat": true } },
+    { "record": { "path": "truth.units.Overhead.range_m" }, "label": "range to the target, m" },
+    { "check": { "all": [
+      { "path": "mods.baanish.praetor.pod_l_air_hits", "eq": 0 }, { "path": "mods.baanish.praetor.pod_r_air_hits", "eq": 0 },
+      { "path": "own.hp_frac", "eq": 1 }
+    ] }, "for": 3, "label": "the wing stops both beams and is not hurt" }
+  ]
+}

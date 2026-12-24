@@ -1,0 +1,42 @@
+{
+  "mission": "praetor_airborne.mission.json",
+  "mods": "clean",
+  "plugins": [
+    "../../.cache/blueprinter",
+    "../../.cache/centurion",
+    "../../build/dev"
+  ],
+  "config": { "baanish.centurion": { "Diagnostics": { "Enabled": true } } },
+  "speed": 1,
+  "timeout": 150,
+  "steps": [
+    { "require": { "all": [
+      { "path": "own.type", "eq": "baanish_praetor" }, { "path": "own.alive", "eq": true },
+      { "path": "own.alt_agl_m", "gt": 2000 }, { "path": "own.hp_frac", "eq": 1 }
+    ] }, "label": "Praetor airborne and undamaged" },
+    { "fly": { "mode": "hold", "alt_msl_m": 3000, "hdg_deg": 90, "throttle": 0.65 } },
+    { "act": { "station": 0 } },
+    { "require": { "all": [
+      { "path": "own.station.name", "eq": "GPO-500" },
+      { "path": "mods.baanish.praetor.pods_bound", "eq": 2 },
+      { "path": "mods.baanish.praetor.pod_l_missile_hits", "eq": 0 },
+      { "path": "mods.baanish.praetor.pod_r_missile_hits", "eq": 0 },
+      { "path": "mods.baanish.praetor.pod_missile_kills", "eq": 0 }
+    ] }, "within": 15, "label": "both pods bound, neither manually selected, no prior hits or kills" },
+    { "mark": { "label": "salvo" } },
+    { "spawn": { "kind": "missile", "type": "AAM2", "faction": "Boscali", "target": "own", "back_m": 6000, "left_m": 3000, "down_m": 500, "speed_mps": 450, "name": "LeftAAM" } },
+    { "spawn": { "kind": "missile", "type": "AAM2", "faction": "Boscali", "target": "own", "back_m": 6000, "left_m": -3000, "down_m": 500, "speed_mps": 450, "name": "RightAAM" } },
+    { "check": { "all": [
+      { "event": "missile_end", "missile": "LeftAAM", "reason": "shot_down", "since": "salvo" },
+      { "event": "missile_end", "missile": "RightAAM", "reason": "shot_down", "since": "salvo" },
+      { "path": "mods.baanish.praetor.pod_missile_kills", "eq": 2 },
+      { "path": "mods.baanish.praetor.pod_l_missile_hits", "gt": 0 },
+      { "path": "mods.baanish.praetor.pod_r_missile_hits", "gt": 0 },
+      { "path": "mods.baanish.praetor.pod_shared_missile_steps", "eq": 0 },
+      { "path": "own.alive", "eq": true }, { "path": "own.hp_frac", "eq": 1 },
+      { "not": { "event": "damage", "since": "salvo" } }
+    ] }, "within": 25, "label": "both pods hit, no double targeting, both incoming missiles shot down by the pods" },
+    { "record": { "path": "mods.baanish.praetor.pod_l_missile_hits" }, "label": "left pod missile hits" },
+    { "record": { "path": "mods.baanish.praetor.pod_r_missile_hits" }, "label": "right pod missile hits" }
+  ]
+}

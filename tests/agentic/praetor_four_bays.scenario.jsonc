@@ -1,0 +1,50 @@
+{
+  "mission": "praetor_airborne.mission.json",
+  "mods": "clean",
+  "plugins": [
+    "../../.cache/blueprinter",
+    "../../.cache/centurion",
+    "../../build/dev"
+  ],
+  "config": { "baanish.centurion": { "Diagnostics": { "Enabled": true } } },
+  "checks": ["load_checks.cs"],
+  "speed": 1,
+  "timeout": 240,
+  "steps": [
+    { "require": { "all": [
+      { "path": "own.type", "eq": "baanish_praetor" }, { "path": "own.alive", "eq": true },
+      { "path": "own.alt_agl_m", "gt": 2000 }, { "path": "own.hp_frac", "eq": 1 }
+    ] }, "label": "Praetor airborne and undamaged" },
+    { "fly": { "mode": "hold", "alt_msl_m": 3000, "hdg_deg": 90, "throttle": 0.65 } },
+    { "act": { "station": 0 } },
+    { "require": { "all": [
+      { "path": "own.gear", "eq": "up" }, { "path": "own.station.name", "eq": "GPO-500" },
+      { "path": "own.station.ammo", "eq": 224 }, { "path": "mods.baanish.praetor.bays_open", "eq": 0 }
+    ] }, "within": 15, "label": "four 56-round racks on one station, doors closed" },
+    { "mark": { "label": "release" } },
+    { "act": { "fire": 30 } },
+    { "check": { "path": "mods.baanish.praetor.bays_open", "eq": 4 }, "within": 5, "label": "all four doors opened under trigger" },
+    { "check": { "path": "own.stations.0.ammo", "lt": 113 }, "within": 30, "label": "first 112 stores released" },
+    { "act": { "fire": 30 } },
+    { "check": { "path": "own.stations.0.ammo", "eq": 0 }, "within": 35, "label": "all four racks empty" },
+    { "check": { "custom": { "name": "EventsSinceMark", "args": { "event": "own_launch", "mark": "release", "min": 224 } } },
+      "within": 12, "label": "all 224 bombs completed rail travel, not just removed from inventory" },
+    { "check": { "path": "mods.baanish.praetor.bays_open", "eq": 0 }, "within": 30, "label": "doors closed after the last drop" },
+    { "record": { "path": "mods.baanish.praetor.bay_1_door_gap_m" }, "label": "bay 1: least gap to a door, m" },
+    { "record": { "path": "mods.baanish.praetor.bay_2_door_gap_m" }, "label": "bay 2: least gap to a door, m" },
+    { "record": { "path": "mods.baanish.praetor.bay_3_door_gap_m" }, "label": "bay 3: least gap to a door, m" },
+    { "record": { "path": "mods.baanish.praetor.bay_4_door_gap_m" }, "label": "bay 4: least gap to a door, m" },
+    { "check": { "all": [
+      { "path": "mods.baanish.praetor.bay_1_stores_dropped", "eq": 56 }, { "path": "mods.baanish.praetor.bay_2_stores_dropped", "eq": 56 },
+      { "path": "mods.baanish.praetor.bay_3_stores_dropped", "eq": 56 }, { "path": "mods.baanish.praetor.bay_4_stores_dropped", "eq": 56 }
+    ] }, "label": "56 from each bay" },
+    { "check": { "all": [
+      { "path": "mods.baanish.praetor.bay_1_door_gap_m", "gt": 0 }, { "path": "mods.baanish.praetor.bay_2_door_gap_m", "gt": 0 },
+      { "path": "mods.baanish.praetor.bay_3_door_gap_m", "gt": 0 }, { "path": "mods.baanish.praetor.bay_4_door_gap_m", "gt": 0 }
+    ] }, "label": "no bomb touched a door" },
+    { "check": { "all": [
+      { "path": "own.alive", "eq": true }, { "path": "own.hp_frac", "eq": 1 },
+      { "not": { "event": "damage", "since": "release" } }
+    ] }, "for": 6, "label": "no self-damage during or after the salvo" }
+  ]
+}
