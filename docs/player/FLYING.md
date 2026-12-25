@@ -95,6 +95,15 @@ Both pods come with every loadout and work on their own from the start.
 
 Tested: two missiles fired together from behind, 6 km away, were both shot down. So were four fired from behind at 8 to 10 km, in a two-player game. A larger salvo has not been tested.
 
+## Fire in the bays
+
+If the fuel tank over a loaded bay burns for 10 seconds, that bay goes off and takes every other loaded bay with it, front to back, in just over a second. The aircraft is lost. The forward tank is over bays 1 and 2, the aft tank over bays 3 and 4.
+
+- **More aboard, bigger blast.** Each bay goes off with half the explosive still in it. A full load of 224 GPO-500s makes four blasts of 11.2 t of TNT.
+- **Park a full load well away from anything you want to keep.** Measured with 224 GPO-500s on a base: the hangar beside the Praetor and another 147 m away were destroyed. One 272 m away lost a quarter of its health.
+- **Harmless:** an empty bay, a nuclear weapon or a drone adds nothing.
+- **Your protection is the laser pods,** which stop the missile that would start the fire. Emptying the bays also works, but there is rarely time. Measured: 224 GPO-500s took 8.5 seconds to drop, and 128 cruise missiles took 66 seconds to fire.
+
 ## Take-off
 
 1. Taxi out of the large hangar with the wing in. The tips clear the door by 4.5 ft (1.4 m) a side, so keep to the centre line.

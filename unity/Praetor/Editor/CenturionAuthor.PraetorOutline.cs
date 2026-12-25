@@ -20,8 +20,8 @@ namespace Centurion.Editor
         /// <summary>The wing's half span reaches as far across the span gauges as the Centurion's does.</summary>
         private const float PraetorGaugeScale = 43.57f / 95.08f;
         private const float PraetorSpanPxPerM = 8f;
-        /// <summary>The wing display's top edge, in metres out from the centreline, and how far forward its page shows the fuselage.</summary>
-        private const float PraetorWingPageTop = 5f, PraetorWingPageFront = 14f;
+        /// <summary>The wing display's top edge, in metres out from the centreline and clear of the wing root fairing, which at 5 ran along that edge as a broken line, and how far forward its page shows the fuselage.</summary>
+        private const float PraetorWingPageTop = 5.75f, PraetorWingPageFront = 14f;
 
         /// <summary>One sliding stage of the span gauges, or the body and inner wing they slide out of. Places are metres from the aircraft's origin.</summary>
         private sealed class PraetorSpanPiece

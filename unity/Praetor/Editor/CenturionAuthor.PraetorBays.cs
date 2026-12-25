@@ -252,6 +252,8 @@ namespace Centurion.Editor
             try
             {
                 var template = Object.Instantiate(store, root.transform, false);
+                // Racked stores hang inside the fuselage's own collision shapes, which would push them apart hard if a joint broke.
+                foreach (var shape in template.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(shape);
                 var bounds = BombStoreBounds(template.transform, root.transform);
                 var offset = bounds.center - template.transform.localPosition;
                 var pitch = bounds.size + Vector3.one * BombStoreGap;

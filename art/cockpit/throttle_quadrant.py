@@ -38,7 +38,7 @@ STRIPS = {"side": (424, 448), "edge": (400, 424), "dark": (288, 352)}
 # The captions on the lettering sheet: the engines' numbers, then IDLE and MAX. tools/letter_cockpit.py draws them here.
 CAPTION_PXM = 3500
 CAPTIONS_X = 0.1095  # IDLE and MAX, outside the outer slots
-NUMBERS, IDLE, MAX = (8, 1998, 834, 2042), (850, 2006, 910, 2034), (926, 2006, 986, 2034)
+NUMBERS, IDLE, MAX = (668, 1998, 1494, 2042), (1510, 2006, 1570, 2034), (1586, 2006, 1646, 2034)
 
 
 class Mesh:

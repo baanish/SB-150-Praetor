@@ -31,6 +31,8 @@ $bundle = Join-Path $build "praetor_$version.nobp"
 if (-not $SkipUnity) {
     & python (Join-Path $PSScriptRoot 'export_manifest.py')
     if ($LASTEXITCODE -ne 0) { Fail 'the exports do not match art/export-manifest.json' }
+    & python (Join-Path $repo 'art/panel_plan/sheetcheck.py') plan
+    if ($LASTEXITCODE -ne 0) { Fail 'a panel line is broken; art/panel_plan/README.md says how to see it' }
     & python (Join-Path $PSScriptRoot 'paint_roundels.py') --game-export $paths.game_export --out (Join-Path $build 'liveries')
     if ($LASTEXITCODE -ne 0) { Fail 'the roundels could not be painted' }
     & python (Join-Path $PSScriptRoot 'letter_cockpit.py') --centurion $paths.centurion --out (Join-Path $build 'cockpit')

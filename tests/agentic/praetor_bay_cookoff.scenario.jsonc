@@ -1,0 +1,26 @@
+{
+  "mission": "praetor_airborne.mission.json",
+  "mods": "clean",
+  "plugins": [
+    "../../.cache/blueprinter",
+    "../../.cache/centurion",
+    "../../build/dev"
+  ],
+  "speed": 1,
+  "timeout": 200,
+  "steps": [
+    { "require": { "all": [
+      { "path": "own.type", "eq": "baanish_praetor" }, { "path": "own.hp_frac", "eq": 1 }, { "path": "own.stations.0.ammo", "eq": 224 }
+    ] }, "label": "undamaged, 56 GPO-500s in each bay" },
+    { "fly": { "mode": "hold", "alt_msl_m": 3000, "hdg_deg": 90, "throttle": 0.65 } },
+    { "wait": { "path": "own.alive", "eq": true }, "hold": 5, "timeout": 8 },
+    { "mark": { "label": "fire" } },
+    { "act": { "damage": "fuselage_F", "amount": 0.5 } },
+    { "check": { "log_value": { "match": "bay_F burned ([0-9.]+) s; bay 1 56 GPO-500 \\(400 kg each\\) = 11200 kg TNT; bay 2 .* = 11200 kg TNT; bay 3 .* = 11200 kg TNT; bay 4 .* = 11200 kg TNT$",
+      "source": "SB-150 Praetor", "since": "fire", "between": [10, 10.2] } }, "within": 13, "label": "half of each bay's explosive after 10 s" },
+    { "check": { "log": "bay 1 blast 11[12][0-9]{2} kg TNT at \\+0\\.00 s", "source": "SB-150 Praetor", "since": "fire" }, "within": 2 },
+    { "check": { "log": "bay 2 blast 11[12][0-9]{2} kg TNT at \\+0\\.4[0-9] s", "source": "SB-150 Praetor", "since": "fire" }, "within": 2 },
+    { "check": { "log": "bay 3 blast 11[12][0-9]{2} kg TNT at \\+0\\.8[0-9] s", "source": "SB-150 Praetor", "since": "fire" }, "within": 2 },
+    { "check": { "log": "bay 4 blast 11[12][0-9]{2} kg TNT at \\+1\\.2[0-9] s", "source": "SB-150 Praetor", "since": "fire" }, "within": 2 }
+  ]
+}

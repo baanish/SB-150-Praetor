@@ -110,6 +110,7 @@ namespace Centurion.Editor
             front.localScale *= PraetorGearScale / PraetorNoseScale;
             front.position += new Vector3(0, 0.66f + PraetorGroundY, noseZ - 8.7f) - Node("wheel_F_mesh").position;
             FitPraetorGear(Node, meshes, report);
+            DropNozzleFairings(root, meshes, report);
             for (int i = 0; i < airframe.engines.Length / 3; i++)
                 Node("pylon_" + (i + 1)).position += Triple(airframe.engines, i) - Node("fan_" + (i + 1) + "_mesh").position;
             foreach (var t in root.GetComponentsInChildren<Transform>(true))
@@ -254,6 +255,80 @@ namespace Centurion.Editor
                 shrink.FindPropertyRelative("foldAngles").vector3Value *= MainStrutCloses / (MainShrinkM * PraetorGearScale);
                 gear.ApplyModifiedPropertiesWithoutUndo();
             }
+        }
+
+        /// <summary>The Centurion's nozzle ends in a fairing over its core that closes under the Centurion's wing. Every loose piece of it stands this far over the nozzle's own origin.</summary>
+        private const float NozzleFairingAbove = 0.4f;
+
+        /// <summary>
+        /// The Praetor's own pylons close over the core, and the Centurion's fairing would stick out through them. Only the
+        /// drawn meshes change: colliders, weights, glow and exhaust stay the Centurion's.
+        /// </summary>
+        private static void DropNozzleFairings(GameObject root, List<Mesh> meshes, List<string> report)
+        {
+            var bare = new Dictionary<Mesh, Mesh>();
+            var filters = root.GetComponentsInChildren<MeshFilter>(true).Where(f => f.name.StartsWith("nozzle_") && f.sharedMesh != null).ToArray();
+            foreach (var filter in filters)
+            {
+                if (!bare.TryGetValue(filter.sharedMesh, out var mesh))
+                {
+                    bare[filter.sharedMesh] = mesh = WithoutFairing(filter, report);
+                    if (mesh != filter.sharedMesh) meshes.Add(mesh);
+                }
+                filter.sharedMesh = mesh;
+            }
+            var changed = filters.Count(f => f.sharedMesh.name.EndsWith("_bare"));
+            if (changed != 12) throw new InvalidDataException($"the fairing came off {changed} nozzle meshes, not 12, a near and a far one on each engine");
+        }
+
+        private static Mesh WithoutFairing(MeshFilter nozzle, List<string> report)
+        {
+            var source = nozzle.sharedMesh;
+            var points = source.vertices;
+            // Pieces are joined by place: the mesh has a vertex for each normal and UV at one point.
+            var first = new Dictionary<Vector3Int, int>();
+            var piece = points.Select((p, i) =>
+            {
+                var place = Vector3Int.RoundToInt(p * 10000);
+                if (!first.TryGetValue(place, out var same)) first[place] = same = i;
+                return same;
+            }).ToArray();
+            int Piece(int i)
+            {
+                while (piece[i] != i) i = piece[i] = piece[piece[i]];
+                return i;
+            }
+            for (var s = 0; s < source.subMeshCount; s++)
+            {
+                var triangles = source.GetTriangles(s);
+                for (var i = 0; i < triangles.Length; i++) piece[Piece(triangles[i])] = Piece(triangles[i - i % 3]);
+            }
+            var lowest = new Dictionary<int, float>();
+            for (var i = 0; i < points.Length; i++)
+            {
+                var height = nozzle.transform.TransformPoint(points[i]).y - nozzle.transform.position.y;
+                lowest[Piece(i)] = lowest.TryGetValue(Piece(i), out var low) ? Mathf.Min(low, height) : height;
+            }
+            var mesh = Object.Instantiate(source);
+            // Not PraetorMeshPrefix: the nozzle keeps the Centurion's skin.
+            mesh.name = nozzle.name + "_bare";
+            int before = 0, after = 0;
+            for (var s = 0; s < source.subMeshCount; s++)
+            {
+                var triangles = source.GetTriangles(s);
+                var kept = triangles.Where((_, i) => lowest[Piece(triangles[i - i % 3])] < NozzleFairingAbove).ToArray();
+                mesh.SetTriangles(kept, s);
+                before += triangles.Length / 3;
+                after += kept.Length / 3;
+            }
+            report.Add($"{nozzle.name}: {before - after} of {before} triangles off with the fairing");
+            if (after == before)
+            {
+                Object.DestroyImmediate(mesh);
+                return source;
+            }
+            mesh.RecalculateBounds();
+            return mesh;
         }
 
         /// <summary>Puts a panel's mesh and trims on a renderer. Slot 0 stays the Centurion's skin until PaintPraetorAirframe.</summary>

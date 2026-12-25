@@ -5,9 +5,9 @@ The mod is one file, `Praetor.dll`: the BepInEx plugin from `src/Praetor` with t
 ## What you need
 
 - Everything the Centurion's own BUILD.md lists: Windows, PowerShell 7, Git with Git LFS, the .NET SDK, Unity 6000.3.28f1, the game with BepInEx 5, and an asset export of the game.
-- Python 3.9 or later as `python`, with `python -m pip install numpy pillow UnityPy`.
-- A clone of the Centurion at tag `v0.4.3`, prepared and built once as its BUILD.md says. Use a clone kept for this: the build copies the Praetor's author into its `unity/Assets/Praetor` and writes the Praetor's assets to `unity/Assets/Blueprinter/Mods/praetor`.
-- A folder with the `Centurion.dll` and `centurion_<version>.nobp` the Praetor will be installed with. The DLL must be 0.4.4 or later, the first with `CenturionVariant`.
+- Python 3.9 or later as `python`, with `python -m pip install numpy pillow scipy UnityPy`.
+- A clone of the Centurion at tag `v0.5.1`, prepared and built once as its BUILD.md says. Use a clone kept for this: the build copies the Praetor's author into its `unity/Assets/Praetor` and writes the Praetor's assets to `unity/Assets/Blueprinter/Mods/praetor`.
+- A folder with the `Centurion.dll` and `centurion_<version>.nobp` the Praetor will be installed with. Both must be 0.5.1 or later, the first with the weapon display.
 
 Copy `tools/local-paths.example.json` to `tools/local-paths.json` and fill it in:
 
@@ -25,7 +25,7 @@ Copy `tools/local-paths.example.json` to `tools/local-paths.json` and fill it in
 pwsh -NoProfile -File tools/Build-Praetor.ps1
 ```
 
-It checks `art/export` against `art/export-manifest.json`, paints the roundels, letters the cockpit for six engines and four bays, authors and builds the bundle in Unity, checks every reference into the Centurion's bundle against the release in `centurion_release`, and compiles the plugin. The last line is `PRAETOR PASS: build/release/Praetor.dll ...` or `PRAETOR FAIL: <why>`. Unity's logs stay in `build/logs`.
+It checks `art/export` and the panel plan against `art/export-manifest.json`, checks that no panel line is broken (a few minutes), paints the roundels, letters the cockpit for six engines and four bays, authors and builds the bundle in Unity, checks every reference into the Centurion's bundle against the release in `centurion_release`, and compiles the plugin. The last line is `PRAETOR PASS: build/release/Praetor.dll ...` or `PRAETOR FAIL: <why>`. Unity's logs stay in `build/logs`.
 
 `-Dev` writes `build/dev/Praetor.dll`, with the readout the scenarios in `tests/agentic` need. `-SkipUnity` reuses the bundle already in `build`.
 
@@ -43,10 +43,11 @@ The model is made by Python scripts in `art/blender`, run in Blender 5.3. They u
 blender --background --factory-startup --python-exit-code 1 --python art/blender/mrb150/build.py -- --views none --atlas --flat-export art/export
 blender --background .cache/art/mrb150_airframe/mrb150_detail.blend --python-exit-code 1 --python art/blender/mrb150/skin.py
 Copy-Item .cache/art/mrb150_skin/textures/*.png art/export/textures/
+python art/panel_plan/paint.py
 python tools/export_manifest.py --write
 ```
 
-`mrb150_airframe.py` holds the aircraft's measurements and its plain shape, which gives the colliders and the distant meshes. `mrb150/build.py` builds the detailed model over it, checks it, lays out the skin's texture and writes the meshes and roundel places to `art/export`. `mrb150/skin.py` bakes and paints the textures, which fit only the meshes of the same build. The last command pins the export; commit all of it. `mrb150/review.py` renders pictures of the saved scene.
+`mrb150_airframe.py` holds the aircraft's measurements and its plain shape, which gives the colliders and the distant meshes. `mrb150/build.py` builds the detailed model over it, checks it, lays out the skin's texture and writes the meshes and roundel places to `art/export`. `mrb150/skin.py` bakes the textures, which fit only the meshes of the same build, and paints the nose. `art/panel_plan/paint.py` then paints the rest of the skin from the panel plan, and stops if a panel line is broken. The last command pins the export; commit all of it. `mrb150/review.py` renders pictures of the saved scene.
 
 The boot screen's clip is drawn from the same model, so draw it again after a change of shape. It needs FFmpeg and the Python packages of the Centurion's `art/textures/boot_video.py`; pin it the same way.
 

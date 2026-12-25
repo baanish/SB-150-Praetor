@@ -8,7 +8,7 @@ namespace Praetor
     {
         public const string Name = "SB-150 Praetor";
         public const string Code = "SB-150";
-        public const string Version = "0.1.0";
+        public const string Version = "0.1.1";
 
         /// <summary>The mod folder, the bundle and the BepInEx id's last part.</summary>
         public const string ModName = "praetor";

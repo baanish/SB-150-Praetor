@@ -4,6 +4,7 @@ nose from the Centurion's own maps with this aircraft's name on it, and the pain
 
 blender --background mrb150_detail.blend --python-exit-code 1 --python art/blender/mrb150/skin.py -- --out DIR
     [--samples 48] [--reuse]
+../../panel_plan/paint.py then paints over everything but the nose, the light map and the damage colours.
 The scene has to carry the atlas (build.py --atlas). --reuse paints again on the maps the last run baked."""
 import json
 import math

@@ -32,7 +32,7 @@
       "dependencies": [
         {
           "id": "baanish.centurion",
-          "version": "0.5.0"
+          "version": "0.5.1"
         },
         {
           "id": "com.nikkorap.blueprinter",

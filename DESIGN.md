@@ -5,7 +5,7 @@
 The MRB-100 Centurion has to be installed. The Praetor adds no copy of its code or assets:
 
 - **Code**: `Centurion.dll` runs the wing, bays, bomb release, HUD and AI for both aircraft. `PraetorPlugin` registers a `CenturionVariant` with the Praetor's scale, bay count and hangars, and supplies its own `ILaserDefence`. `CenturionVariant` first appears in Centurion 0.4.4.
-- **Assets**: the Praetor's bundle holds its own airframe, skins, racks, prefabs, throttle quadrant and cockpit lettering, which is the Centurion's repainted for six engines and four bays. The rest of the cockpit, the nose, gear, fans, nozzles, sounds and shared materials are references into the Centurion's bundle, so a Centurion release that renames or drops one of them breaks the Praetor. `tools/check_shared_assets.py` checks every reference against a given Centurion bundle, and the build runs it.
+- **Assets**: the Praetor's bundle holds its own airframe, skins, racks, prefabs, throttle quadrant, cockpit lettering, which is the Centurion's repainted for six engines and four bays, and nozzles, which are the Centurion's without the fairing that closes under its wing. The rest of the cockpit, the nose, gear, fans, sounds and shared materials are references into the Centurion's bundle, so a Centurion release that renames or drops one of them breaks the Praetor. `tools/check_shared_assets.py` checks every reference against a given Centurion bundle, and the build runs it.
 
 ## Airframe
 
@@ -91,6 +91,19 @@ A pod hangs under each outer wing and turns with its own turret. The pair replac
 - They engage missiles within 15 km and aircraft within 8 km. Under the pilot's control both fire at one target.
 - Damage falls in a straight line from the full 20 a second at point blank to half at 15 km and zero at 30 km, as the Centurion's laser does. The game doubles the distance for anything but a missile, so an aircraft takes half at 7.5 km and nothing from 15 km.
 - Each beam passes through its own pod, whose nose, tail and roof stand around the turret. The wing, truss, engines, body and the other pod stop it. `BeamPassesOwnPod` in `src/Praetor/LaserPods.cs` turns this off, which gives each turret the blind spots its pod really has.
+
+## Bay cook-off
+
+Fire in the tank above a loaded bay sets off the whole load. The forward tank is over bays 1 and 2, the aft tank over bays 3 and 4.
+
+- **Fuse**: 10 seconds after a tank catches fire, if either bay under it still holds a conventional weapon.
+- **Chain**: every bay that holds one goes off, front to back, 0.4 seconds apart, whichever tank burned.
+- **Yield**: each bay gives half the explosive left in it, with no upper limit. A full bay of GPO-500 gives 11.2 t of TNT.
+- **Nothing added** by an empty bay, a nuclear weapon or a drone. With only those under the burning tank, nothing goes off.
+
+Each blast is the game's own explosion for its size, drawn larger or smaller with the cube root of the yield, because the game draws an explosion at one size whatever its yield. The host decides and sends all four yields in one message, so every player sees the same chain. The numbers are at the top of `src/Praetor/BayCookoffChain.cs`.
+
+The Centurion's own rule, 20 seconds and a quarter of a bay's explosive up to 5 t, stays off on the Praetor. The Centurion keeps it.
 
 ## Price
 

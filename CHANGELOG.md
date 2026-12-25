@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.1 (pre-release)
+
+It needs MRB-100 Centurion 0.5.1, whose new cockpit it shares.
+
+- New paint in all four liveries: panel lines where the aircraft really comes apart, bare metal on the engine rims and where the wing slides, and the wing's front edge in the livery's colours.
+- A weapon display in the cockpit, with the selected weapon, the rounds and the flares left.
+- The line along the top of the wing display is whole.
+- The ragged patches on the pylons behind the engines are gone.
+- Picking another loadout after Meme Load gives you back the fuel you had set.
+- A tank that burns for 10 seconds sets off the bombs under it, and every other loaded bay with them.
+- Pausing during a drop, or losing a landing gear pod or a wing root with a full load of glide bombs, no longer breaks the aircraft up.
+
 ## 0.1.0 (pre-release)
 
 The first version, for Nuclear Option 0.35.4. It needs MRB-100 Centurion 0.5.0 and Blueprinter 2.2.1. Tested in single player, and in two-player games, flown by the host and by the player who joined.
