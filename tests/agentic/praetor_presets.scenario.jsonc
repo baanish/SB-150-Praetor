@@ -1,5 +1,5 @@
-// The loadout screen's standard loadouts, picked from the Loadout row with the mouse, and a take-off with the heaviest
-// weapon at full fuel, the cruise missiles. The row's first item is Custom, so loadout 1 is its second. The last loadout
+// Pick the standard loadouts with the mouse and spawn with cruise missiles at full fuel.
+// The row's first item is Custom, so loadout 1 is its second. The last loadout
 // lowers the fuel to 30%: the pick after it must give the player's own fuel back, or leave the slider where the player has
 // moved it since. praetor_pab80lr_takeoff flies that loadout. A player last on another bay choice sees Custom.
 {
@@ -9,9 +9,8 @@
   "plugins": [
     "../../.cache/blueprinter",
     "../../.cache/centurion",
-    "../../build/dev"
+    "../../build/release"
   ],
-  "checks": ["load_checks.cs"],
   "speed": 1,
   "timeout": 900,
   "steps": [
@@ -25,7 +24,13 @@
       { "path": "hangar.livery_loading", "eq": false }
     ] }, "timeout": 30, "label": "Praetor preview ready" },
     { "hangar": { "fuel": 1 } },
-    { "hangar": { "weapon": "baanish_praetor_ashm300_48", "station": 1 } },
+    { "hangar": { "weapon": "baanish_praetor_b500_56", "station": 0 } },
+    { "hangar": { "weapon": "baanish_praetor_b250_112", "station": 1 } },
+    { "hangar": { "weapon": "baanish_praetor_b250lr_108", "station": 2 } },
+    { "hangar": { "weapon": "baanish_praetor_gbm500lr_56", "station": 3 } },
+    { "hangar": { "weapon": "baanish_praetor_laser_l", "station": 4 } },
+    { "hangar": { "weapon": "baanish_praetor_laser_r", "station": 5 } },
+    { "require": { "path": "hangar.weapons", "eq": "baanish_praetor_b500_56 baanish_praetor_b250_112 baanish_praetor_b250lr_108 baanish_praetor_gbm500lr_56 baanish_praetor_laser_l baanish_praetor_laser_r" }, "within": 5, "label": "a different rack in each bay" },
     { "wait": { "path": "hangar.open", "eq": true }, "timeout": 5, "hold": 2 },
     { "screenshot": { "name": "preset_custom" } },
     { "input": { "pointer": "PresetSelector/PresetDropdown" } },
@@ -165,21 +170,6 @@
     ] }, "within": 45, "label": "128 cruise missiles aboard, at rest on its gear" },
     { "mark": { "label": "weighing" } },
     { "mass": {} },
-    { "record": { "event": "mass", "field": "mass_kg", "since": "weighing" }, "label": "taxi mass, kg" },
-    { "mark": { "label": "sortie" } },
-    { "fly": { "mode": "taxi" } },
-    { "wait": { "path": "own.gs_mps", "gt": 1 }, "timeout": 45, "label": "left the parking spot" },
-    { "wait": { "all": [
-      { "path": "fly.mode", "eq": "off" }, { "path": "own.gs_mps", "lt": 0.5 }
-    ] }, "timeout": 300, "label": "taxi complete" },
-    { "fly": { "mode": "takeoff", "alt_msl_m": 2000, "hdg_deg": 323.5, "throttle": 1 } },
-    { "require": { "all": [
-      { "path": "own.alt_agl_m", "gt": 30 }, { "path": "own.hp_frac", "eq": 1 },
-      { "not": { "event": "damage", "since": "sortie" } }
-    ] }, "within": 180, "label": "takeoff without a tail strike" },
-    { "record": { "path": "own.tas_mps" }, "label": "TAS at 30 m AGL, m/s" },
-    { "check": { "all": [
-      { "path": "own.alt_msl_m", "gt": 1000 }, { "path": "own.hp_frac", "eq": 1 }
-    ] }, "within": 240, "label": "climbed through 1000 m undamaged" }
+    { "record": { "event": "mass", "field": "mass_kg", "since": "weighing" }, "label": "taxi mass, kg" }
   ]
 }

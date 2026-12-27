@@ -1,6 +1,6 @@
 # Known issues
 
-Praetor 0.1.1 is a pre-release for Nuclear Option 0.35.4 with Centurion 0.5.1 and Blueprinter 2.2.1. The [Centurion's known issues](https://github.com/baanish/MRB-100-Centurion/blob/main/docs/player/KNOWN-ISSUES.md) may also apply, since the Praetor flies on the same systems.
+Praetor 0.1.2 is a pre-release for Nuclear Option 0.35.4 with Centurion 0.5.4 and Blueprinter 2.2.1. The [Centurion's known issues](https://github.com/baanish/MRB-100-Centurion/blob/main/docs/player/KNOWN-ISSUES.md) may also apply, since the Praetor flies on the same systems.
 
 ## Known
 
@@ -8,7 +8,6 @@ Praetor 0.1.1 is a pre-release for Nuclear Option 0.35.4 with Centurion 0.5.1 an
 - In multiplayer, the host sees a joined player's wing slide in small steps, about three a second.
 - If glide bombs are still beside you after a drop, roll or pull up to clear them, as in the stock jets.
 - Let go of the trigger once your target is destroyed. Glide bombs released just after that can fly along under the aircraft and explode beside it about 40 seconds later.
-- When Ballistic Missiles leave the front bay, a fin can be seen passing through the edge of an open door for a moment. It does no damage.
 - Battle damage art is simple: soot, dents and tears, with no open interior.
 
 ## Not tested yet

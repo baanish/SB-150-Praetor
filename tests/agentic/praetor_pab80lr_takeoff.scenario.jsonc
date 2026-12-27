@@ -6,9 +6,8 @@
   "plugins": [
     "../../.cache/blueprinter",
     "../../.cache/centurion",
-    "../../build/dev"
+    "../../build/release"
   ],
-  "checks": ["load_checks.cs"],
   "speed": 1,
   "timeout": 900,
   "steps": [

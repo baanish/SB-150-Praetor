@@ -7,7 +7,7 @@ The mod is one file, `Praetor.dll`: the BepInEx plugin from `src/Praetor` with t
 - Everything the Centurion's own BUILD.md lists: Windows, PowerShell 7, Git with Git LFS, the .NET SDK, Unity 6000.3.28f1, the game with BepInEx 5, and an asset export of the game.
 - Python 3.9 or later as `python`, with `python -m pip install numpy pillow scipy UnityPy`.
 - A clone of the Centurion at tag `v0.5.1`, prepared and built once as its BUILD.md says. Use a clone kept for this: the build copies the Praetor's author into its `unity/Assets/Praetor` and writes the Praetor's assets to `unity/Assets/Blueprinter/Mods/praetor`.
-- A folder with the `Centurion.dll` and `centurion_<version>.nobp` the Praetor will be installed with. Both must be 0.5.1 or later, the first with the weapon display.
+- A folder with the `Centurion.dll` and `centurion_<version>.nobp` the Praetor will be installed with. Both must be 0.5.4 or later, the first that stops a bomb salvo when the pilot ejects.
 
 Copy `tools/local-paths.example.json` to `tools/local-paths.json` and fill it in:
 
@@ -44,10 +44,14 @@ blender --background --factory-startup --python-exit-code 1 --python art/blender
 blender --background .cache/art/mrb150_airframe/mrb150_detail.blend --python-exit-code 1 --python art/blender/mrb150/skin.py
 Copy-Item .cache/art/mrb150_skin/textures/*.png art/export/textures/
 python art/panel_plan/paint.py
+blender --background .cache/art/mrb150_airframe/mrb150_detail.blend --python-exit-code 1 --python art/blender/mrb150/liner_export.py -- art/export
+python art/blender/mrb150/liner_paint.py --out art/export/textures
 python tools/export_manifest.py --write
 ```
 
 `mrb150_airframe.py` holds the aircraft's measurements and its plain shape, which gives the colliders and the distant meshes. `mrb150/build.py` builds the detailed model over it, checks it, lays out the skin's texture and writes the meshes and roundel places to `art/export`. `mrb150/skin.py` bakes the textures, which fit only the meshes of the same build, and paints the nose. `art/panel_plan/paint.py` then paints the rest of the skin from the panel plan, and stops if a panel line is broken. The last command pins the export; commit all of it. `mrb150/review.py` renders pictures of the saved scene.
+
+`liner_export.py` starts from the plain export. It checks the inserts against the drop path, doors and gear, then puts the liner faces on the parts that carry them. `liner_paint.py` writes the blue-grey colour, normal and packed smoothness sheets. The exterior paint step above makes the plain skin, not the Strong finish. To retain Strong on an unchanged atlas, keep the checked-in exterior textures.
 
 The boot screen's clip is drawn from the same model, so draw it again after a change of shape. It needs FFmpeg and the Python packages of the Centurion's `art/textures/boot_video.py`; pin it the same way.
 

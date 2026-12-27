@@ -6,7 +6,6 @@
     "../../.cache/centurion",
     "../../build/dev"
   ],
-  "config": { "baanish.centurion": { "Diagnostics": { "Enabled": true } } },
   "speed": 1,
   "timeout": 150,
   "steps": [

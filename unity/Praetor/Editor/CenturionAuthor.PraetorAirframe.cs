@@ -70,9 +70,22 @@ namespace Centurion.Editor
 
         private static Vector3 Triple(float[] values, int i = 0) => new Vector3(values[3 * i], values[3 * i + 1], values[3 * i + 2]);
 
-        /// <summary>A trim slot's material: the Centurion's own where it has one of that name, else the stock one.</summary>
+        private const string LinerPath = PraetorFolder + "/Praetor_liner.mat";
+
+        private static Material PraetorLiner()
+        {
+            var liner = new Material(Load<Material>(SkinFolder + "/Centurion_gear.mat")) { name = "Praetor_liner" };
+            foreach (var map in GearMaps)
+            {
+                var file = Path.Combine(PraetorBuild.RepositoryRoot, "art/export/textures", map.File.Replace("gear_trim_", "liner_"));
+                liner.SetTexture(map.Property, PraetorTexture(file, map.SRgb, map.NormalMap));
+            }
+            return SaveAsset(liner, LinerPath);
+        }
+
         private static Material TrimMaterial(PraetorTrim trim, string part)
         {
+            if (trim.slot == "liner") return Load<Material>(LinerPath);
             var own = SkinFolder + "/" + trim.slot + ".mat";
             var material = Load<Material>(File.Exists(own) ? own : SlotMaterials[trim.slot]);
             if (material.mainTexture != null && !trim.own_uvs)
@@ -82,6 +95,7 @@ namespace Centurion.Editor
 
         private static void PlacePraetorAirframe(GameObject root, PraetorAirframe airframe, List<string> report)
         {
+            var liner = PraetorLiner();
             var meshes = new List<Mesh>();
             Transform Node(string name) => FindDeep(root.transform, name) ?? throw new MissingReferenceException("airframe.json: no prefab node " + name);
             const float noseZ = 37.45f, centurionNoseZ = 21f;
@@ -190,9 +204,12 @@ namespace Centurion.Editor
                 report.Add($"dressed: {panel.name}, {mesh.triangles.Length / 3} triangles, {gap:F2} m from the part it replaces");
                 // Its trims are the Centurion's own, in the order of the materials already there.
                 var renderer = worn.GetComponent<Renderer>();
-                if (renderer.sharedMaterials.Length < mesh.subMeshCount)
+                var lined = panel.Trim.LastOrDefault()?.slot == "liner";
+                var inherited = mesh.subMeshCount - (lined ? 1 : 0);
+                if (renderer.sharedMaterials.Length < inherited)
                     throw new InvalidDataException($"dressed.json: {panel.name} has {mesh.subMeshCount} slots, its node fewer");
-                renderer.sharedMaterials = renderer.sharedMaterials.Take(mesh.subMeshCount).ToArray();
+                var materials = renderer.sharedMaterials.Take(inherited);
+                renderer.sharedMaterials = (lined ? materials.Append(liner) : materials).ToArray();
                 worn.GetComponent<MeshFilter>().sharedMesh = mesh;
                 meshes.Add(mesh);
             }

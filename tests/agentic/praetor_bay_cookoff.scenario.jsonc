@@ -4,7 +4,7 @@
   "plugins": [
     "../../.cache/blueprinter",
     "../../.cache/centurion",
-    "../../build/dev"
+    "../../build/release"
   ],
   "speed": 1,
   "timeout": 200,

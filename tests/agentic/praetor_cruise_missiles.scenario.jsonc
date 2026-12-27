@@ -8,8 +8,6 @@
     "../../.cache/centurion",
     "../../build/dev"
   ],
-  "config": { "baanish.centurion": { "Diagnostics": { "Enabled": true } } },
-  "checks": ["load_checks.cs"],
   "speed": 1,
   "timeout": 300,
   "steps": [

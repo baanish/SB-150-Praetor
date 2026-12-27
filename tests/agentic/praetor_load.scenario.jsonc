@@ -1,15 +1,15 @@
-// The Praetor loads on the installed Centurion and flies: right aircraft, six engines, four loaded bays, two pods, a full
-// wing extension, and pictures of its skin and of the parts it takes from the Centurion.
+// The Praetor loads on the installed Centurion and flies: right aircraft, six engines, four loaded bays, two pods, the
+// wing out and back in with the level speed of each, and pictures of its skin and of the parts it takes from the Centurion.
 {
   "mission": "praetor_airborne.mission.json",
   "mods": "clean",
   "plugins": [
     "../../.cache/blueprinter",
-    "../../.cache/centurion",
+    "../../.cache/centurion-dev",
     "../../build/dev"
   ],
   "config": { "baanish.centurion": { "Diagnostics": { "Enabled": true } } },
-  "timeout": 240,
+  "timeout": 300,
   "steps": [
     { "require": { "all": [
       { "path": "own.type", "eq": "baanish_praetor" }, { "path": "own.alive", "eq": true }, { "path": "own.hp_frac", "eq": 1 }
@@ -33,6 +33,13 @@
     { "camera": { "mode": "orbit", "target": "own", "distance_m": 230, "hdg_deg": 160, "pitch_deg": 25 } },
     { "wait": { "path": "own.alive", "eq": true }, "timeout": 6, "hold": 3 },
     { "screenshot": { "name": "praetor_extended", "hide_chat": true } },
+    { "fly": { "mode": "hold", "alt_msl_m": 3000, "hdg_deg": 90, "throttle": 1 } },
+    { "wait": { "path": "own.alive", "eq": true }, "timeout": 40, "hold": 25, "label": "level at full throttle, extended" },
+    { "record": { "path": "own.tas_mps" }, "label": "extended level speed, m/s TAS" },
+    { "config": { "guid": "baanish.centurion", "section": "Debug", "key": "SpanCommand", "value": "0" } },
+    { "check": { "path": "mods.baanish.centurion.span_frac", "lt": 0.01 }, "within": 40, "label": "the wing retracts fully" },
+    { "wait": { "path": "own.alive", "eq": true }, "timeout": 40, "hold": 30, "label": "level at full throttle, retracted" },
+    { "record": { "path": "own.tas_mps" }, "label": "retracted level speed, m/s TAS" },
     { "camera": { "mode": "game" } },
     { "wait": { "path": "own.alive", "eq": true }, "timeout": 8, "hold": 4 },
     { "screenshot": { "name": "praetor_cockpit", "hide_chat": true } },

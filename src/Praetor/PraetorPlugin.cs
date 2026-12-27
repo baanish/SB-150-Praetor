@@ -22,8 +22,8 @@ namespace Praetor;
 [BepInDependency("com.nikkorap.blueprinter", "2.2.1")]
 public sealed class PraetorPlugin : BaseUnityPlugin
 {
-    /// <summary>The first Centurion release with the weapon display, which the Praetor's cockpit shares.</summary>
-    const string CenturionVersion = "0.5.1";
+    /// <summary>The first Centurion release that stops a bomb salvo when the pilot ejects, which the Praetor shares.</summary>
+    const string CenturionVersion = "0.5.4";
 
     internal static ManualLogSource Log { get; private set; } = null!;
 

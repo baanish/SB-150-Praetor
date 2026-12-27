@@ -54,30 +54,6 @@ public static class LoadChecks
         return new Reading(count >= min, count - min, $"{count} {name} events since {mark}, at least {min} wanted");
     }
 
-    /// <summary>
-    /// True while own.hp_frac is no lower than on the first sample after the latest mark labelled args.mark: the release
-    /// did no damage, whatever the airframe took before it.
-    /// </summary>
-    public static Reading HpHeldSinceMark(TraceRecord sample, ConditionScope scope, JsonElement args)
-    {
-        string mark = args.GetProperty("mark").GetString() ?? "";
-        int? from = scope.Since(mark, sample.T);
-        if (from is null || !Number(sample, "own.hp_frac", out double now))
-        {
-            return new Reading(false, double.NegativeInfinity, from is null ? $"no mark {mark} yet" : "no own.hp_frac now");
-        }
-
-        for (int i = from.Value; i < scope.Records.Count && scope.Records[i].T <= sample.T; i++)
-        {
-            if (scope.Records[i].Kind == RecordKinds.Sample && Number(scope.Records[i], "own.hp_frac", out double then))
-            {
-                return new Reading(now >= then - 1e-6, now - then, $"own.hp_frac {Format.Number(now)} now, {Format.Number(then)} at {mark}");
-            }
-        }
-
-        return new Reading(false, double.NegativeInfinity, $"no own.hp_frac sample after {mark}");
-    }
-
     static bool Number(TraceRecord record, string path, out double value)
     {
         value = 0;

@@ -1,0 +1,37 @@
+{
+  "mission": "praetor_pair.mission.json",
+  "timeout": 240,
+  "peers": {
+    "host": {
+      "role": "host", "mods": "clean",
+      "plugins": ["../../.cache/blueprinter", "../../.cache/centurion-dev", "../../build/release"],
+      "config": { "baanish.centurion": { "Diagnostics": { "Enabled": true } } }
+    },
+    "client": {
+      "role": "client", "mods": "clean",
+      "plugins": ["../../.cache/blueprinter", "../../.cache/centurion-dev", "../../build/release"]
+    }
+  },
+  "steps": [
+    { "require": { "all": [
+      { "path": "net.players", "eq": 2 }, { "path": "own.type", "eq": "baanish_praetor" }, { "path": "own.alive", "eq": true }
+    ] }, "label": "both players joined and the host is flying a Praetor" },
+    { "on": "client", "require": { "all": [
+      { "path": "own.type", "eq": "baanish_praetor" }, { "path": "own.alive", "eq": true }
+    ] }, "label": "the client is flying a Praetor" },
+    { "fly": { "mode": "hold", "alt_msl_m": 3000, "hdg_deg": 90, "throttle": 0.65 } },
+    { "on": "client", "fly": { "mode": "hold", "alt_msl_m": 3000, "hdg_deg": 90, "throttle": 0.65 } },
+    { "on": "client", "act": { "station": 0 } },
+    { "on": "client", "require": { "all": [
+      { "path": "own.station.name", "eq": "GPO-500" }, { "path": "own.station.ammo", "eq": 224 },
+      { "path": "own.station.safety", "eq": false }
+    ] }, "within": 15, "label": "the client has four full racks" },
+    { "require": { "path": "mods.baanish.centurion.remote_bomb_ammo", "eq": 224 }, "within": 10, "label": "the host sees the same load" },
+    { "on": "client", "act": { "fire": 25 } },
+    { "on": "client", "require": { "path": "own.stations.0.ammo", "eq": 0 }, "within": 30, "label": "the client emptied the bays" },
+    { "check": { "path": "mods.baanish.centurion.remote_bomb_ammo", "eq": 0 }, "within": 5, "label": "the host received the whole salvo" },
+    { "check": { "all": [
+      { "path": "net.players", "eq": 2 }, { "path": "net.error_kicks", "eq": 0 }
+    ] }, "for": 5, "label": "the game accepted the client's launch rate" }
+  ]
+}

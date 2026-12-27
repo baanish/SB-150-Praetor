@@ -29,6 +29,13 @@ namespace Centurion.Editor
             ("agm99", 50), ("pab80lr", 196),
         };
 
+        /// <summary>
+        /// A launched Piledriver's fins stand 0.23 m wider a side than its body, and cut the front bay's open doors from the
+        /// outer columns of a rack at the usual gap.
+        /// </summary>
+        private static Vector3 PraetorStoreGap(string slug) =>
+            new Vector3(slug.StartsWith("piledriver") ? 0.01f : BombStoreGap, BombStoreGap, BombStoreGap);
+
         private static void SplitBays(GameObject root, PraetorAirframe airframe)
         {
             var so = new SerializedObject(root.GetComponentInChildren(GameType("WeaponManager"), true));
@@ -105,7 +112,7 @@ namespace Centurion.Editor
                 var prefab = (GameObject)Prop(so, "prefab").objectReferenceValue;
                 var store = prefab.GetComponentsInChildren(GameType("MountedMissile"))[0];
                 var mass = Prop(so, "mass").floatValue / Prop(so, "ammo").intValue;
-                var gap = Vector3.one * BombStoreGap;
+                var gap = PraetorStoreGap(slug);
                 var pitch = BombStoreBounds(store.transform, prefab.transform).size + gap;
                 var space = PraetorBay.size - Vector3.one * 0.2f + gap;
                 var grid = (from c in Enumerable.Range(1, Mathf.FloorToInt(space.x / pitch.x))
@@ -119,7 +126,7 @@ namespace Centurion.Editor
                 racks.Add(id, rack);
                 OfferWeapon(rack.name, Enumerable.Range(0, PraetorSpec.BayCount).ToArray());
                 var kg = grid.x * grid.y * grid.z * mass;
-                report.Add($"Rack {rack.name}: {grid.x}x{grid.y}x{grid.z}, {grid.x * pitch.x - BombStoreGap:F2} m wide, {kg} kg per bay, all four {kg * PraetorSpec.BayCount} kg and {arms.Sum() * kg / 1000:F2} t*m");
+                report.Add($"Rack {rack.name}: {grid.x}x{grid.y}x{grid.z}, {grid.x * pitch.x - gap.x:F2} m wide, {kg} kg per bay, all four {kg * PraetorSpec.BayCount} kg and {arms.Sum() * kg / 1000:F2} t*m");
             }
             foreach (var (_, centurionKey, name, _) in DroneMounts)
             {
@@ -256,7 +263,7 @@ namespace Centurion.Editor
                 foreach (var shape in template.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(shape);
                 var bounds = BombStoreBounds(template.transform, root.transform);
                 var offset = bounds.center - template.transform.localPosition;
-                var pitch = bounds.size + Vector3.one * BombStoreGap;
+                var pitch = bounds.size + PraetorStoreGap(slug);
                 for (var layer = 0; layer < grid.y; layer++)
                     for (var row = 0; row < grid.z; row++)
                         for (var column = 0; column < grid.x; column++)

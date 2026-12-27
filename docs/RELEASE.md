@@ -31,13 +31,13 @@ The first three are the release's assets. GitHub sorts them by name, which puts 
 
 ## The Centurion dependency
 
-The Praetor needs Centurion 0.5.1. Three places name a version, and the packager refuses a listing older than what the plugin needs:
+The Praetor needs Centurion 0.5.4. Three places name a version, and the packager refuses a listing older than what the plugin needs:
 
 - `PraetorPlugin.cs`: BepInEx does not load the Praetor without it, or with an older one.
 - `packaging/NOMNOM-MANIFEST.template.json`: the catalog listing. NOMM installs what it names.
 - `meta.json` in both zips: NOMM reports a missing or disabled dependency from it.
 
-NOMM does not compare versions, so BepInEx is what enforces 0.5.1.
+NOMM does not compare versions, so BepInEx is what enforces 0.5.4.
 
 ## Check the package in the game
 

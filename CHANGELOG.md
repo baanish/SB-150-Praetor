@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.2 (pre-release), 2026-12-27
+
+It needs MRB-100 Centurion 0.5.4, whose bomb salvo fix it shares.
+
+- The skin has more detail in all four liveries: access panels, fasteners and changes in sheen stand out.
+- The bomb bays and wheel wells are lined in blue-grey, with panels, braces, supply lines and a pressure bottle.
+- The fins of Ballistic Missiles no longer pass through the bay doors as they leave the front bay. Each bay still holds ten.
+- A bomb salvo stops when the pilot ejects or the aircraft is destroyed. A bomb already leaving its rack still falls.
+
 ## 0.1.1 (pre-release)
 
 It needs MRB-100 Centurion 0.5.1, whose new cockpit it shares.

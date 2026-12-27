@@ -6,21 +6,23 @@
     "../../.cache/centurion",
     "../../build/dev"
   ],
-  "config": { "baanish.centurion": { "Diagnostics": { "Enabled": true } } },
   "checks": ["load_checks.cs"],
   "speed": 1,
-  "timeout": 120,
+  "timeout": 180,
   "steps": [
     { "require": { "path": "own.type", "eq": "baanish_praetor" } },
     { "fly": { "mode": "hold", "alt_msl_m": 3000, "hdg_deg": 90, "throttle": 0.65 } },
     { "act": { "station": 0 } },
     { "require": { "all": [
       { "path": "own.station.name", "eq": "GPO-500" }, { "path": "own.station.ammo", "eq": 224 },
-      { "path": "own.station.safety", "eq": false }, { "path": "own.hp_frac", "eq": 1 }
-    ] }, "within": 15, "label": "four intact racks" },
+      { "path": "own.station.safety", "eq": false }, { "path": "own.hp_frac", "eq": 1 },
+      { "path": "mods.baanish.praetor.bays_open", "eq": 0 }
+    ] }, "within": 15, "label": "four intact racks, doors shut" },
     { "mark": { "label": "release" } },
     { "act": { "fire": 0.05 } },
     { "wait": { "path": "own.station.ammo", "eq": 223 }, "hold": 0.4, "timeout": 2 },
+    { "check": { "path": "mods.baanish.praetor.bays_open", "eq": 1 }, "for": 0.5, "within": 5, "label": "one bomb opens only its own bay" },
+    { "check": { "path": "mods.baanish.praetor.bays_open", "eq": 0 }, "within": 20, "label": "and it shuts again before the next" },
     { "act": { "fire": 0.05 } },
     { "wait": { "path": "own.station.ammo", "eq": 222 }, "hold": 0.4, "timeout": 2 },
     { "act": { "fire": 0.05 } },
@@ -32,6 +34,15 @@
       "within": 20, "label": "all 224 stores finished rail travel" },
     { "check": { "custom": { "name": "LaunchFrame", "args": { "count": 4 } } }, "label": "four together at the layer boundary" },
     { "check": { "custom": { "name": "LaunchFrame", "args": { "count": 8 } } }, "label": "eight together on a full layer" },
+    { "check": { "path": "mods.baanish.praetor.bays_open", "eq": 0 }, "within": 30, "label": "doors shut after the last drop" },
+    { "check": { "all": [
+      { "path": "mods.baanish.praetor.bay_1_stores_dropped", "eq": 56 }, { "path": "mods.baanish.praetor.bay_2_stores_dropped", "eq": 56 },
+      { "path": "mods.baanish.praetor.bay_3_stores_dropped", "eq": 56 }, { "path": "mods.baanish.praetor.bay_4_stores_dropped", "eq": 56 }
+    ] }, "label": "56 from each bay" },
+    { "check": { "all": [
+      { "path": "mods.baanish.praetor.bay_1_door_gap_m", "gt": 0 }, { "path": "mods.baanish.praetor.bay_2_door_gap_m", "gt": 0 },
+      { "path": "mods.baanish.praetor.bay_3_door_gap_m", "gt": 0 }, { "path": "mods.baanish.praetor.bay_4_door_gap_m", "gt": 0 }
+    ] }, "label": "no bomb touched a door" },
     { "check": { "all": [
       { "path": "own.hp_frac", "eq": 1 }, { "not": { "event": "damage", "since": "release" } },
       { "not": { "event": "part_detached", "since": "release" } }

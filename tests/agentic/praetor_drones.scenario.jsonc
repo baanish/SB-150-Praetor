@@ -9,8 +9,7 @@
     "../../.cache/centurion",
     "../../build/dev"
   ],
-  "config": { "baanish.centurion": { "Diagnostics": { "Enabled": true } } },
-  "checks": ["load_checks.cs", "drone_checks.cs"],
+  "checks": ["drone_checks.cs"],
   "speed": 1,
   "timeout": 300,
   "steps": [
@@ -20,7 +19,6 @@
     { "fly": { "mode": "hold", "alt_msl_m": 3000, "hdg_deg": 90, "throttle": 0.65 } },
     { "require": { "all": [ { "path": "own.gear", "eq": "up" }, { "path": "mods.baanish.praetor.bays_open", "eq": 0 } ] }, "within": 15, "label": "gear up, doors shut" },
     { "record": { "path": "truth.ai.nearest_range_m" }, "label": "nearest AI aircraft before release, m" },
-    { "record": { "path": "mods.baanish.centurion.mass_kg" }, "label": "mass, kg" },
     { "camera": { "mode": "attached", "target": "own", "distance_m": 60, "hdg_deg": 20, "pitch_deg": -60 } },
     { "wait": { "path": "own.alive", "eq": true }, "timeout": 6, "hold": 2 },
     { "screenshot": { "name": "drones_shut", "hide_chat": true } },
