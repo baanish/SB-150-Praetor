@@ -183,13 +183,12 @@ sealed class LaserPods : ILaserDefence
     }
 
     /// <summary>
-    /// The game's linecast along a beam, for the beam itself and for the turret's check that the way is clear, less what
-    /// hangs from the pod that fires it.
+    /// Corrects the game's linecast along a beam, for the beam itself and for the turret's check that the way is clear, to
+    /// leave out what hangs from the pod that fires it.
     /// </summary>
-    internal static bool BeamCast(Vector3 start, Vector3 end, out RaycastHit hit, int mask, Component source)
+    internal static bool PastOwnPod(bool blocked, Vector3 start, Vector3 end, ref RaycastHit hit, int mask, Component source)
     {
-        if (!Physics.Linecast(start, end, out hit, mask)) return false;
-        if (!BeamPassesOwnPod || Mount(source) is not { } mount) return true;
+        if (!blocked || !BeamPassesOwnPod || Mount(source) is not { } mount) return blocked;
         Vector3 step = (end - start).normalized * 0.01f, from = start;
         while (hit.collider.transform.IsChildOf(mount))
         {

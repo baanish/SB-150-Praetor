@@ -4,7 +4,7 @@ A six-engine strategic bomber for Nuclear Option. It carries up to 180 tonnes of
 
 The Praetor is an add-on to the [MRB-100 Centurion](https://github.com/baanish/MRB-100-Centurion). It flies on the Centurion's systems and uses its cockpit, sounds and other shared parts, so it does not load without it.
 
-Version 0.1.2 is a pre-release. It has been tested in single player, and in two-player games, flown by the host and by the player who joined.
+Version 0.1.3 is a pre-release, tested in single player. Earlier versions were also tested in two-player games, flown by the host and by the player who joined. 0.1.3 only changes how the laser code works beside other mods.
 
 [Flying guide](docs/player/FLYING.md) | [Known issues](docs/player/KNOWN-ISSUES.md) | [Changelog](CHANGELOG.md)
 
@@ -71,5 +71,7 @@ Open a [GitHub issue](https://github.com/baanish/SB-150-Praetor/issues) with the
 - Made by baanish, with Claude Opus. The models and textures are AI-made. Contributions of human-made art are welcome.
 - [Blueprinter](https://github.com/nikkorap/NOBlueprinter-Releases) by nikkorap, a separate download.
 - Nuclear Option and its content belong to Shockfront. The faction roundels on the liveries are painted from the game's own files.
+
+This project is an unofficial community modification and is not affiliated with, sponsored by, or endorsed by Shockfront Studios Pty Ltd. Original Nuclear Option assets, vehicle designs, audio, and code are Copyright Shockfront Studios Pty Ltd 2026. All rights reserved. Nuclear Option, the Nuclear Option logo, Shockfront Studios, the Shockfront Studios logo, and all associated logos, illustrations, images, names, vehicles, aircraft, locations, weapons, characters, and the distinctive likeness thereof, are either ® or ™, and/or © Shockfront Studios Pty Ltd, variably registered around the world. Developed and published by Shockfront Studios Pty Ltd. All other trademarks, logos, and copyrights are property of their respective owners.
 
 [MIT licence](LICENSE). To build the mod, see [BUILD.md](BUILD.md); its design is in [DESIGN.md](DESIGN.md).

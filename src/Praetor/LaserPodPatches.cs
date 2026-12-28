@@ -43,22 +43,35 @@ static class LaserPodPatches
             AccessTools.Method(typeof(Laser), "FixedUpdate"), AccessTools.Method(typeof(Turret), "FixedUpdate"),
         };
 
-        static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, MethodBase original)
+        // The game's cast stays in place, as other mods look for it, and this goes first, before one of them can replace it.
+        [HarmonyPriority(Priority.First)]
+        static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, ILGenerator generator, MethodBase original)
         {
             var cast = AccessTools.Method(typeof(Physics), nameof(Physics.Linecast),
                 new[] { typeof(Vector3), typeof(Vector3), typeof(RaycastHit).MakeByRefType(), typeof(int) });
-            int calls = 0;
+            bool found = false;
             foreach (CodeInstruction instruction in instructions)
             {
-                if (instruction.Calls(cast))
+                if (!instruction.Calls(cast))
                 {
-                    calls++;
-                    yield return new CodeInstruction(OpCodes.Ldarg_0).MoveLabelsFrom(instruction);
-                    instruction.operand = AccessTools.Method(typeof(LaserPods), nameof(LaserPods.BeamCast));
+                    yield return instruction;
+                    continue;
                 }
+                found = true;
+                LocalBuilder[] arguments = Array.ConvertAll(cast.GetParameters(), parameter => generator.DeclareLocal(parameter.ParameterType));
+                for (int i = arguments.Length - 1; i >= 0; i--)
+                {
+                    var store = new CodeInstruction(OpCodes.Stloc, arguments[i]);
+                    yield return i == arguments.Length - 1 ? store.MoveLabelsFrom(instruction) : store;
+                }
+                foreach (LocalBuilder argument in arguments) yield return new CodeInstruction(OpCodes.Ldloc, argument);
                 yield return instruction;
+                foreach (LocalBuilder argument in arguments) yield return new CodeInstruction(OpCodes.Ldloc, argument);
+                yield return new CodeInstruction(OpCodes.Ldarg_0);
+                yield return new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(LaserPods), nameof(LaserPods.PastOwnPod)));
             }
-            if (calls != 1) throw new InvalidOperationException($"{original.DeclaringType!.Name}.{original.Name} no longer checks its line of fire in one place");
+            if (!found)
+                PraetorPlugin.Log.LogWarning($"{original.DeclaringType!.Name}.{original.Name} has no line of fire check to correct, so the laser pods can be blocked by their own mounts");
         }
     }
 
