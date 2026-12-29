@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.4 (pre-release), 2026-12-28
+
+It needs MRB-100 Centurion 0.5.4 or later.
+
+- Fixes the MAE mod's aircraft not spawning when the Praetor is installed. 0.1.3 didn't fix it: the Praetor's laser code was still replacing a second part of the game's laser that MAE looks for. This version leaves both parts in place, and the ADF-01 Falken now spawns with both mods installed.
+- The in-game mod list still shows praetor-v0.1.2 for this version, so it should still be able to join 0.1.2 and 0.1.3 games.
+- Nothing else about the aircraft has changed since 0.1.2.
+
 ## 0.1.3 (pre-release), 2026-12-28
 
 It needs MRB-100 Centurion 0.5.4 or later.

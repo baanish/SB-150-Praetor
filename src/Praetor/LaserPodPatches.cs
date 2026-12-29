@@ -78,38 +78,54 @@ static class LaserPodPatches
     [HarmonyPatch(typeof(Laser), "FixedUpdate")]
     static class Damage
     {
+        // The game's damage call stays as it is, as other mods look for it, and this goes first, before one of them can
+        // replace it. What the pods may not hurt takes the game's own way past the call for a hit with nothing to damage.
+        [HarmonyPriority(Priority.First)]
         static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
         {
+            var code = new List<CodeInstruction>(instructions);
             var damage = AccessTools.Method(typeof(IDamageable), nameof(IDamageable.TakeDamage));
-            int calls = 0;
-            foreach (CodeInstruction instruction in instructions)
+            static bool LoadsHit(CodeInstruction instruction) => (instruction.opcode == OpCodes.Ldloc || instruction.opcode == OpCodes.Ldloc_S)
+                && instruction.operand is LocalVariableInfo local && local.LocalType == typeof(IDamageable);
+            int call = code.FindIndex(instruction => instruction.Calls(damage));
+            int nothing = code.FindIndex(LoadsHit) + 1;
+            if (call < nothing || code[nothing].opcode != OpCodes.Brfalse && code[nothing].opcode != OpCodes.Brfalse_S)
             {
-                if (!instruction.Calls(damage))
-                {
-                    yield return instruction;
-                    continue;
-                }
-                calls++;
-                yield return new CodeInstruction(OpCodes.Ldarg_0).MoveLabelsFrom(instruction);
-                yield return new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(Damage), nameof(Apply)));
+                PraetorPlugin.Log.LogWarning("Laser.FixedUpdate has no damage call to guard, so the laser pods can hurt whatever their beams meet");
+                return code;
             }
-            if (calls != 1) throw new InvalidOperationException("Laser.FixedUpdate no longer deals its damage in one place");
+            int target = code.FindLastIndex(call, LoadsHit);
+            CodeInstruction hit = code[target].Clone();
+#if PRAETOR_DEV
+            code.InsertRange(call + 1, new[]
+            {
+                hit.Clone(), new CodeInstruction(OpCodes.Ldarg_0), new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(Damage), nameof(Count))),
+            });
+#endif
+            code.InsertRange(target, new[]
+            {
+                hit.MoveLabelsFrom(code[target]), new CodeInstruction(OpCodes.Ldarg_0),
+                new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(Damage), nameof(Allowed))),
+                new CodeInstruction(OpCodes.Brfalse, code[nothing].operand),
+            });
+            return code;
         }
 
-        static void Apply(IDamageable hit, float pierce, float blast, float amount, float fire, float impact, PersistentID dealer, Laser laser)
+        static bool Allowed(IDamageable hit, Laser laser)
         {
             LaserPods? pods = LaserPods.Of(laser);
-            if (pods != null && !pods.AllowsHit(laser, hit.GetUnit())) return;
+            if (pods != null && !pods.AllowsHit(laser, hit.GetUnit())) return false;
 #if PRAETOR_DEV
-            float before = pods != null ? Health(hit) : 0f;
+            before = pods != null ? Health(hit) : 0f;
 #endif
-            hit.TakeDamage(pierce, blast, amount, fire, impact, dealer);
-#if PRAETOR_DEV
-            pods?.CountHit(laser, hit.GetUnit(), before, Health(hit));
-#endif
+            return true;
         }
 
 #if PRAETOR_DEV
+        static float before;
+
+        static void Count(IDamageable hit, Laser laser) => LaserPods.Of(laser)?.CountHit(laser, hit.GetUnit(), before, Health(hit));
+
         static readonly AccessTools.FieldRef<Missile, float> MissileHealth = AccessTools.FieldRefAccess<Missile, float>("hitpoints");
 
         static float Health(IDamageable hit) => hit switch

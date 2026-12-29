@@ -3,7 +3,7 @@
     <TargetFramework>netstandard2.1</TargetFramework>
     <AssemblyName>Praetor</AssemblyName>
     <RootNamespace>Praetor</RootNamespace>
-    <Version>0.1.3</Version>
+    <Version>0.1.4</Version>
     <Authors>baanish</Authors>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
