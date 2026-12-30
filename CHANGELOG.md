@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.5 (pre-release), 2026-12-30
+
+It needs MRB-100 Centurion 0.5.4 or later.
+
+- The laser pods no longer fire above the aircraft or into its own wing, engines and body. A pod without a clear shot holds its fire, even with the trigger held, and leaves the missile to the other pod. A missile from above can now get through.
+- Piledriver TBMs leave the bays from front to back, so they no longer fly into one another below the aircraft.
+- The nose gear leg has the same plain finish as the main legs instead of the fuselage paint.
+- 0.1.5 can't join games hosted on 0.1.4 or earlier, and those versions can't join a game hosted on 0.1.5.
+
 ## 0.1.4 (pre-release), 2026-12-28
 
 It needs MRB-100 Centurion 0.5.4 or later.

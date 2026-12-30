@@ -1,6 +1,6 @@
 # Known issues
 
-Praetor 0.1.4 is a pre-release for Nuclear Option 0.35.4 with Centurion 0.5.4 and Blueprinter 2.2.1. The [Centurion's known issues](https://github.com/baanish/MRB-100-Centurion/blob/main/docs/player/KNOWN-ISSUES.md) may also apply, since the Praetor flies on the same systems.
+Praetor 0.1.5 is a pre-release for Nuclear Option 0.35.4 with Centurion 0.5.4 and Blueprinter 2.2.1. The [Centurion's known issues](https://github.com/baanish/MRB-100-Centurion/blob/main/docs/player/KNOWN-ISSUES.md) may also apply, since the Praetor flies on the same systems.
 
 ## Known
 

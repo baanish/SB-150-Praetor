@@ -18,7 +18,10 @@ static class MissileRelease
     static void Postfix(WeaponStation __instance, Aircraft aircraft)
     {
         if (aircraft.definition.jsonKey != PraetorSpec.JsonKey || __instance.WeaponInfo is not { missile: true, bomb: false, glideBomb: false }) return;
-        List<Weapon> inTurn = __instance.Weapons.GroupBy(store => HardpointOf(store))
+        var bays = __instance.Weapons.GroupBy(store => HardpointOf(store));
+        if (__instance.WeaponInfo.name == "ballisticMissile1_info")
+            bays = bays.OrderBy(bay => bay.Key.HardpointIndex);
+        List<Weapon> inTurn = bays
             .SelectMany(bay => bay.Select((store, place) => (store, place)))
             .OrderBy(entry => entry.place).Select(entry => entry.store).ToList();
         __instance.Weapons.Clear();

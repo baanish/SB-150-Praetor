@@ -244,7 +244,6 @@ namespace Centurion.Editor
             {
                 var filter = leg.GetComponent<MeshFilter>();
                 var mesh = Object.Instantiate(filter.sharedMesh);
-                // Not PraetorMeshPrefix: the leg keeps the Centurion's skin.
                 mesh.name = leg.name + "_longer";
                 mesh.vertices = mesh.vertices.Select(v =>
                 {
@@ -365,7 +364,8 @@ namespace Centurion.Editor
         /// </summary>
         private static void PaintPraetorAirframe(GameObject root, Object parameters, List<string> report)
         {
-            var paint = new Material(Load<Material>(SkinPath)) { name = PraetorMeshPrefix + "skin" };
+            var skin = Load<Material>(SkinPath);
+            var paint = new Material(skin) { name = PraetorMeshPrefix + "skin" };
             foreach (var map in SkinMaps)
                 paint.SetTexture(map.Property, PraetorTexture(Path.Combine(PraetorBuild.RepositoryRoot, "art/export/textures", map.File.Replace("centurion_", "mrb150_")), map.SRgb, map.NormalMap));
             var so = new SerializedObject(parameters);
@@ -395,6 +395,7 @@ namespace Centurion.Editor
             {
                 var mesh = RenderedMesh(renderer);
                 if (mesh == null || !mesh.name.StartsWith(PraetorMeshPrefix) || mesh.name.StartsWith(PraetorMeshPrefix + "navlight_")) continue;
+                if (renderer.sharedMaterial != skin) continue;
                 renderer.sharedMaterials = renderer.sharedMaterials.Skip(1).Prepend(paint).ToArray();
                 count++;
             }

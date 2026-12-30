@@ -87,13 +87,13 @@ Full travel takes 8 seconds. The gauge on the HUD and the wing display in the co
 
 Both pods come with every loadout and work on their own from the start.
 
-- **Automatic:** each pod shoots enemy missiles within 15 km and enemy aircraft within 8 km. The two never pick the same missile, so they can stop two at once. They leave ground targets alone.
-- **By hand:** select Laser Pods, designate an enemy within 15 km and hold the trigger. Both pods fire at it. Let go and they return to automatic, even with Laser Pods still selected.
+- **Automatic:** each pod shoots enemy missiles within 15 km and enemy aircraft within 8 km, when they are below the aircraft and nothing of its own is in the way. The two never shoot the same missile, so they can stop two at once. They leave ground targets alone.
+- **By hand:** select Laser Pods, designate an enemy within 15 km and hold the trigger. Each pod with a clear shot below the aircraft fires at it. Let go and they return to automatic, even with Laser Pods still selected.
 - **Range matters:** damage falls with distance. A missile at 15 km takes half of what it would up close. An aircraft or ground target takes half at 7.5 km and almost nothing at 15 km.
 - **Parked vehicles:** a laser does no damage to a ground vehicle that is standing still. That is the game's own rule.
-- **Blind spots:** the wing, engines and body block the beams. A target straight above, for example, is safe from both.
+- **Blind spots:** the pods never fire above the aircraft, even by hand. That limit banks and pitches with the aircraft. A pod also holds its fire while the wing, an engine or the body is in the way. A missile from above can get through.
 
-Tested: two missiles fired together from behind, 6 km away, were both shot down. So were four fired from behind at 8 to 10 km, in a two-player game. A larger salvo has not been tested.
+Tested in 0.1.5: a missile from below was shot down in 3 seconds. One from above hit and cost 5% health. Tested in earlier versions, whose pods could also fire upwards: two missiles fired together from behind, 6 km away, were both shot down. So were four fired from behind at 8 to 10 km, in a two-player game. A larger salvo has not been tested.
 
 ## Fire in the bays
 
@@ -102,7 +102,7 @@ If the fuel tank over a loaded bay burns for 10 seconds, that bay goes off and t
 - **More aboard, bigger blast.** Each bay goes off with half the explosive still in it. A full load of 224 GPO-500s makes four blasts of 11.2 t of TNT.
 - **Park a full load well away from anything you want to keep.** Measured with 224 GPO-500s on a base: the hangar beside the Praetor and another 147 m away were destroyed. One 272 m away lost a quarter of its health.
 - **Harmless:** an empty bay, a nuclear weapon or a drone adds nothing.
-- **Your protection is the laser pods,** which stop the missile that would start the fire. Emptying the bays also works, but there is rarely time. Measured: 224 GPO-500s took 8.5 seconds to drop, and 128 cruise missiles took 66 seconds to fire.
+- **Your protection is the laser pods,** which can stop the missile that would start the fire. Emptying the bays also works, but there is rarely time. Measured: 224 GPO-500s took 8.5 seconds to drop, and 128 cruise missiles took 66 seconds to fire.
 
 ## Take-off
 

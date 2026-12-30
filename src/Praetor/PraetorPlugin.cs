@@ -1,4 +1,5 @@
 using System;
+using System.Reflection;
 using BepInEx;
 using BepInEx.Logging;
 using Centurion;
@@ -57,7 +58,8 @@ public sealed class PraetorPlugin : BaseUnityPlugin
         {
             Log.LogError($"Patching failed, so the laser pods, the loadout presets and the nose livery may misbehave: {e}");
         }
-        Log.LogInfo($"{PraetorSpec.Name} {PraetorSpec.Version} ({PraetorSpec.Guid})");
+        var build = typeof(PraetorPlugin).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>();
+        Log.LogInfo($"{PraetorSpec.Name} {build?.InformationalVersion ?? PraetorSpec.Version} ({PraetorSpec.Guid})");
     }
 
 #if PRAETOR_DEV

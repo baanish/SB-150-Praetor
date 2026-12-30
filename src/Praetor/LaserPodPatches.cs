@@ -13,10 +13,35 @@ static class LaserPodPatches
     [HarmonyPatch(typeof(Turret), "ChooseTarget", typeof(bool))]
     static class TargetChoice
     {
-        static void Prefix(Turret __instance, Unit ___attachedUnit, List<Unit> ___potentialTargets)
+        static bool Prefix(Turret __instance, Unit ___attachedUnit, List<Unit> ___potentialTargets)
         {
-            if (___attachedUnit is Aircraft { definition: { jsonKey: PraetorSpec.JsonKey } })
-                LaserPods.Of(___attachedUnit)?.FilterCandidates(__instance, ___potentialTargets);
+            if (___attachedUnit is not Aircraft { definition: { jsonKey: PraetorSpec.JsonKey } }) return true;
+            if (!___attachedUnit.IsServer) return false;
+            LaserPods.Of(___attachedUnit)?.FilterCandidates(__instance, ___potentialTargets);
+            return true;
+        }
+    }
+
+    [HarmonyPatch(typeof(Unit), nameof(Unit.RpcSetStationTargets))]
+    static class DedicatedTargets
+    {
+        delegate void SetTargets(WeaponManager manager, ReadOnlySpan<PersistentID> targets);
+        static readonly SetTargets SetTargetList = AccessTools.MethodDelegate<SetTargets>(AccessTools.Method(typeof(WeaponManager), nameof(WeaponManager.SetTargetList)));
+
+        static void Prefix(Unit __instance, ReadOnlySpan<PersistentID> targetIDs)
+        {
+            if (__instance is Aircraft { IsServer: true, IsClient: false, LocalSim: false, definition: { jsonKey: PraetorSpec.JsonKey } } aircraft)
+                SetTargetList(aircraft.weaponManager, targetIDs);
+        }
+    }
+
+    [HarmonyPatch(typeof(Aircraft), nameof(Aircraft.RpcSetTurretVector))]
+    static class DedicatedVector
+    {
+        static void Prefix(Aircraft __instance, byte weaponStationIndex, Vector3Compressed direction)
+        {
+            if (__instance is { IsServer: true, IsClient: false, LocalSim: false, definition: { jsonKey: PraetorSpec.JsonKey } })
+                __instance.weaponStations[weaponStationIndex].SetTurretVector(direction.Decompress());
         }
     }
 

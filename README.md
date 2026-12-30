@@ -4,7 +4,7 @@ A six-engine strategic bomber for Nuclear Option. It carries up to 180 tonnes of
 
 The Praetor is an add-on to the [MRB-100 Centurion](https://github.com/baanish/MRB-100-Centurion). It flies on the Centurion's systems and uses its cockpit, sounds and other shared parts, so it does not load without it.
 
-Version 0.1.4 is a pre-release, tested in single player. Earlier versions were also tested in two-player games, flown by the host and by the player who joined. 0.1.4 only changes how the laser code works beside other mods.
+Version 0.1.5 is a pre-release, tested in single player. Earlier versions were also tested in two-player games, flown by the host and by the player who joined.
 
 [Flying guide](docs/player/FLYING.md) | [Known issues](docs/player/KNOWN-ISSUES.md) | [Changelog](CHANGELOG.md)
 
@@ -23,13 +23,13 @@ Version 0.1.4 is a pre-release, tested in single player. Earlier versions were a
 2. Put the Blueprinter DLL in `BepInEx/plugins/`.
 3. If you have an older Centurion, delete `BepInEx/plugins/baanish.centurion/`. Files of two versions in that folder can stop every Blueprinter aircraft from loading. Then extract `Centurion-v0.5.4-plugin-only.zip`, or a later version, beside `NuclearOption.exe`.
 4. Extract `Praetor-v<version>-plugin-only.zip` beside `NuclearOption.exe`. This creates `BepInEx/plugins/baanish.praetor/` with `Praetor.dll`, `meta.json`, this README and the licence.
-5. Start the game. `BepInEx/LogOutput.log` should include `SB-150 Praetor <version> (baanish.praetor)`, and bases with a large hangar offer the Praetor.
+5. Start the game. `BepInEx/LogOutput.log` should include `SB-150 Praetor <version>`, and bases with a large hangar offer the Praetor.
 
 To update, close the game and replace `BepInEx/plugins/baanish.praetor/`. To remove the mod, delete that folder.
 
 ## Install with the mod manager
 
-This works once the Praetor is in the catalog of [Nuclear Option Mod Manager](https://github.com/Combat787/NOMM/releases/latest) (NOMM). Until then, install it by hand.
+The Praetor is in the catalog of [Nuclear Option Mod Manager](https://github.com/Combat787/NOMM/releases/latest) (NOMM).
 
 1. Search the catalog for **SB-150 Praetor** and install it. NOMM also installs the Centurion and Blueprinter. If it installs BepInEx first, let that finish and install the Praetor again.
 2. Check in your library that the Centurion is enabled and at least 0.5.4, and Blueprinter at least 2.2.1. NOMM does not compare versions.

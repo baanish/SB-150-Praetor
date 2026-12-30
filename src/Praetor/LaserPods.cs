@@ -15,6 +15,8 @@ namespace Praetor;
 sealed class LaserPods : ILaserDefence
 {
     const float AircraftRange = 8000f;
+    const float AirframeSpan = 200f;
+    const float HorizonMargin = 0.002f;
     /// <summary>
     /// Whether a beam passes through its own pod, whose nose, tail and roof stand around the turret. The wing, the truss,
     /// the engines, the body and the other pod always stop it. False gives each turret its real blind spots.
@@ -25,6 +27,9 @@ sealed class LaserPods : ILaserDefence
     /// pilot to every player, one bit for each weapon station, and an aircraft has nowhere near 31 stations.
     /// </summary>
     const int TriggerBit = 30;
+    static readonly AccessTools.FieldRef<Turret, float> MaxElevation = AccessTools.FieldRefAccess<Turret, float>("maxElevation");
+    static readonly AccessTools.FieldRef<Turret, Vector3> ManualVector = AccessTools.FieldRefAccess<Turret, Vector3>("manualVector");
+    static readonly AccessTools.FieldRef<Laser, Vector3> Wander = AccessTools.FieldRefAccess<Laser, Vector3>("beamWanderSmoothed");
     static readonly AccessTools.FieldRef<Unit, WeaponMask> FiringStates = AccessTools.FieldRefAccess<Unit, WeaponMask>("localWeaponStates");
     static readonly Action<Unit, WeaponMask> SendFiringStates =
         AccessTools.MethodDelegate<Action<Unit, WeaponMask>>(AccessTools.Method(typeof(Unit), "CmdSetFiringState"));
@@ -51,17 +56,44 @@ sealed class LaserPods : ILaserDefence
         internal Pod(Turret turret, Laser laser, Transform mount)
         {
             Turret = turret;
+            MaxElevation(turret) = 0f;
             Laser = laser;
             Mount = mount;
         }
 
         internal bool Live => Turret != null && Laser != null && Laser.IsAttached();
 
-        internal bool Defends(Unit target) => target is Missile or Aircraft && Hostile(target)
-            && Within(target, target is Missile ? PraetorSpec.LaserRange : AircraftRange);
+        internal bool Defends(Unit target) => target is Missile or Aircraft
+            && CanReach(target, target is Missile ? PraetorSpec.LaserRange : AircraftRange);
 
-        internal bool Hostile(Unit target) => target != null && !target.disabled && target.NetworkHQ != null
-            && target.NetworkHQ != Laser.attachedUnit.NetworkHQ;
+        internal bool CanReach(Unit target, float range)
+        {
+            if (target == null || target.disabled || target.NetworkHQ == null || target.NetworkHQ == Laser.attachedUnit.NetworkHQ
+                || !Within(target, range)) return false;
+            Vector3 point = target.transform.position;
+            if (!Clear(point - Laser.transform.position)) return false;
+            if (target != Laser.GetTarget()) return true;
+            var hq = Laser.attachedUnit.NetworkHQ;
+            Vector3 aim = !hq.IsTargetBeingTracked(target) && hq.TryGetKnownPosition(target, out var known)
+                ? known.ToLocalPosition() : point;
+            if (target is not Missile) aim += Wander(Laser);
+            return aim == point || Clear(aim - Laser.transform.position);
+        }
+
+        internal bool FreeAim => Below(ManualVector(Turret)) && Clear(Laser.transform.forward * AirframeSpan);
+
+        bool Below(Vector3 offset) => Vector3.Dot(Laser.attachedUnit.transform.up, offset) < -HorizonMargin * offset.magnitude;
+
+        bool Clear(Vector3 offset)
+        {
+            if (!Below(offset)) return false;
+            Vector3 start = Laser.transform.position, end = start + Vector3.ClampMagnitude(offset, AirframeSpan);
+            int mask = ~PhysicsLayers.ExclusionZonesMask.value;
+            if (!Physics.Linecast(start, end, out var hit, mask) || !PastMount(start, end, ref hit, mask, Mount)) return true;
+            Transform obstacle = hit.collider.transform;
+            return !obstacle.IsChildOf(Laser.attachedUnit.transform)
+                && obstacle.GetComponentInParent<UnitPart>()?.parentUnit != Laser.attachedUnit;
+        }
 
         internal bool Within(Unit target, float range) =>
             (target.transform.position - Laser.transform.position).sqrMagnitude <= range * range;
@@ -130,8 +162,9 @@ sealed class LaserPods : ILaserDefence
         int i = Array.FindIndex(pods, pod => pod?.Turret == turret);
         if (i < 0) return;
         Pod own = pods[i]!;
-        Unit? taken = pods[1 - i] is { Live: true } other ? other.Turret.GetTarget() : null;
-        candidates.RemoveAll(target => !own.Live || !own.Defends(target) || target is Missile && target == taken);
+        Pod? other = pods[1 - i];
+        candidates.RemoveAll(target => !own.Live || !own.Defends(target) || target is Missile
+            && other is { Live: true } && target == other.Turret.GetTarget() && other.Defends(target));
     }
 
     bool Selected => Station != null && aircraft.Player != null && aircraft.weaponManager.currentWeaponStation == Station;
@@ -177,9 +210,9 @@ sealed class LaserPods : ILaserDefence
         Pod pod = pods[i]!;
         Unit target = laser.GetTarget();
         if (pod.Turret.GetTarget() != target) return false;
-        if (manual) return target == null || pod.Hostile(target) && pod.Within(target, PraetorSpec.LaserRange);
+        if (manual) return target == null ? pod.FreeAim : pod.CanReach(target, PraetorSpec.LaserRange);
         return pod.Defends(target)
-            && (i == 0 || target is not Missile || pods[0] is not { Live: true } left || left.Turret.GetTarget() != target);
+            && (i == 0 || target is not Missile || pods[0] is not { Live: true } left || left.Turret.GetTarget() != target || !left.Defends(target));
     }
 
     /// <summary>
@@ -188,9 +221,14 @@ sealed class LaserPods : ILaserDefence
     /// </summary>
     internal static bool PastOwnPod(bool blocked, Vector3 start, Vector3 end, ref RaycastHit hit, int mask, Component source)
     {
-        if (!blocked || !BeamPassesOwnPod || Mount(source) is not { } mount) return blocked;
+        if (!blocked || Mount(source) is not { } mount) return blocked;
+        return PastMount(start, end, ref hit, mask, mount);
+    }
+
+    static bool PastMount(Vector3 start, Vector3 end, ref RaycastHit hit, int mask, Transform mount)
+    {
         Vector3 step = (end - start).normalized * 0.01f, from = start;
-        while (hit.collider.transform.IsChildOf(mount))
+        while (BeamPassesOwnPod && hit.collider.transform.IsChildOf(mount))
         {
             // A cast that starts inside a collider does not hit it, so one step past the surface is past the piece.
             from = hit.point + step;
@@ -216,7 +254,7 @@ sealed class LaserPods : ILaserDefence
     {
         if (Station == null) return;
         bool selected = Selected;
-        bool held = selected && (aircraft.LocalSim ? triggerFrame >= Time.frameCount - 1 : aircraft.NetworkremoteWeaponStates.Get(TriggerBit));
+        bool held = aircraft.LocalSim ? selected && triggerFrame >= Time.frameCount - 1 : aircraft.NetworkremoteWeaponStates.Get(TriggerBit);
         if (held && !aircraft.LocalSim) TakeOver();
         bool released = manual && !held;
         if (released) manual = false;
@@ -226,19 +264,19 @@ sealed class LaserPods : ILaserDefence
             && left.Turret.GetTarget() is Missile shared && right.Turret.GetTarget() == shared) sharedMissileSteps++;
 #endif
         // A dedicated server hears of the pilot's trigger only as the station's remote state.
-        bool dedicated = !aircraft.LocalSim && aircraft.IsServer && !aircraft.IsClient;
+        bool dedicated = aircraft.IsServer && !aircraft.IsClient;
         foreach (Pod? pod in pods)
         {
             if (pod is not { Live: true }) continue;
             // The game turns a selected station's turrets manual; the pods stay automatic until the trigger.
-            if (selected && !manual) pod.Turret.SetManual(false);
+            if (released || selected && !manual) pod.Turret.SetManual(false);
             if (released) pod.Turret.SetTarget(PersistentID.None, Station.Number);
             Unit target = pod.Turret.GetTarget();
             if (pod.Laser.GetTarget() == target) continue;
             if (dedicated) pod.Turret.SetTarget(IdOf(target), Station.Number);
             pod.Laser.SetTarget(target);
         }
-        if (dedicated && aircraft.NetworkremoteWeaponStates.Get(Station.Number)) Station.RemoteFireAuto(aircraft);
+        if (dedicated && !aircraft.LocalSim && aircraft.NetworkremoteWeaponStates.Get(Station.Number)) Station.RemoteFireAuto(aircraft);
     }
 
 #if PRAETOR_DEV
