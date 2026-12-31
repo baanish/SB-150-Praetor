@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.6 (pre-release), 2026-12-31
+
+It needs MRB-100 Centurion 0.5.4 or later.
+
+- Each extended wing now hangs on a flexing hinge, as the Centurion's does. It droops when parked, bends upward in flight and more in a pull, and the tips move apart in a roll. The aircraft handles as before.
+- 0.1.5 and 0.1.6 players can join each other. On 0.1.5 the wings look straight.
+- The in-game mod list still shows praetor-v0.1.5 for this version.
+
 ## 0.1.5 (pre-release), 2026-12-30
 
 It needs MRB-100 Centurion 0.5.4 or later.

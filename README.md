@@ -4,7 +4,7 @@ A six-engine strategic bomber for Nuclear Option. It carries up to 180 tonnes of
 
 The Praetor is an add-on to the [MRB-100 Centurion](https://github.com/baanish/MRB-100-Centurion). It flies on the Centurion's systems and uses its cockpit, sounds and other shared parts, so it does not load without it.
 
-Version 0.1.5 is a pre-release, tested in single player. Earlier versions were also tested in two-player games, flown by the host and by the player who joined.
+Version 0.1.6 is a pre-release, tested in single player and in short two-player games.
 
 [Flying guide](docs/player/FLYING.md) | [Known issues](docs/player/KNOWN-ISSUES.md) | [Changelog](CHANGELOG.md)
 

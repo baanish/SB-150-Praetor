@@ -75,6 +75,12 @@ The row leaves out a loadout whose weapons the player could not take by hand. A 
 - **Q-4D**: four air-to-air to clear the way and four air-to-ground to strike. The two in a bay hang level, one above the other, with the upper one's belly between the lower one's folded wings. The bay is too narrow for two side by side. The lower one leaves first, and the upper one rides a longer rail, so both let go at the same place under the bay. The two kinds take alternate bays, so a held trigger fires one a second from two bays 23 m apart in turn, and two drones from one bay leave 2.5 s apart. Each leaves with its nose 5 degrees below the flight path: the game holds a new drone's attitude for 4 s, and at the Praetor's own nose-up cruise attitude it would climb back into the belly. Its AI then starts from a height 500 m under the Praetor's, or half the Praetor's height when that is low, and without a target it turns 45 degrees aside, half of them to each side. The game would have it keep the height above ground it was released at, straight ahead, and rising ground would bring it back up through the Praetor.
 - **PAB-80LR**: 1,440 of the smallest glide bomb. The 180 t of bombs leave room for 30% fuel under the maximum load, so picking it lowers the fuel to that. Its rack is a second PAB-80LR choice in each bay's list and the one exception to the weight and balance rules above. An AI bay that draws a PAB-80LR rack from its own list flies empty.
 
+## Wing flex
+
+Each telescoping wing hangs on the game's own flex hinge, as the Centurion's does. The Centurion slides the hinge with the wing and stops it 3 degrees below and 10 above the straight wing. `src/Praetor/WingHinge.cs` sets a stiffer spring for the longer, heavier wing, and break loads equal to those of the fixed joint it replaces.
+
+The hinge swings the wing as one straight plank, so `src/Praetor/WingFlex.cs` draws the bend on the wing's bones. At full span the drawn tip rises 5.5 m at 1 g and 16.5 m at 4 g, and hangs 1.5 m lower when parked. The difference between the two hinges is added to that, which moves the tips apart in a roll. Nothing about the bend is sent over the network: on another player's aircraft it is worked out from that aircraft's motion, without the hinges' part.
+
 ## Engines
 
 The Praetor has six of the Centurion's 330 kN engines. At the 582.1 t maximum load, six give a thrust-to-weight ratio of 0.347 and an estimated take-off run of 1,053 m; four would give 0.231 and 1,643 m.

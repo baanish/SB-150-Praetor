@@ -81,6 +81,7 @@ Full travel takes 8 seconds. The gauge on the HUD and the wing display in the co
 - **In** for taxiing and speed.
 - **Out** for climbing and staying up.
 - **Keep it in near buildings.** Out, it is 624 ft (190 m) across. Close to a large hangar on the ground, the wing stays in whatever you command.
+- **It flexes.** Out, the wing droops when parked, bends up in flight and more in a pull, and the tips move apart in a roll.
 - **Pull gently with it out.** With the wing more than a quarter out, more than +4 g or less than -1 g for half a second tears the outer sections off, and what is left stays where it is. The flight controls hold a normal pull to about 2 g.
 
 ## Laser pods

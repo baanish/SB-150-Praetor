@@ -1,11 +1,12 @@
 # Known issues
 
-Praetor 0.1.5 is a pre-release for Nuclear Option 0.35.4 with Centurion 0.5.4 and Blueprinter 2.2.1. The [Centurion's known issues](https://github.com/baanish/MRB-100-Centurion/blob/main/docs/player/KNOWN-ISSUES.md) may also apply, since the Praetor flies on the same systems.
+Praetor 0.1.6 is a pre-release for Nuclear Option 0.35.4 with Centurion 0.5.4 and Blueprinter 2.2.1. The [Centurion's known issues](https://github.com/baanish/MRB-100-Centurion/blob/main/docs/player/KNOWN-ISSUES.md) may also apply, since the Praetor flies on the same systems.
 
 ## Known
 
 - The Praetor has no stock mission supply: no faction factory builds it.
 - In multiplayer, the host sees a joined player's wing slide in small steps, about three a second.
+- In multiplayer, another player's wing bends up with the load but doesn't show its tips moving apart in a roll.
 - If glide bombs are still beside you after a drop, roll or pull up to clear them, as in the stock jets.
 - Let go of the trigger once your target is destroyed. Glide bombs released just after that can fly along under the aircraft and explode beside it about 40 seconds later.
 - Battle damage art is simple: soot, dents and tears, with no open interior.
